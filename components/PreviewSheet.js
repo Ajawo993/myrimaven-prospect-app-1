@@ -5,6 +5,7 @@ import Link from "next/link";
 import { decodeFit } from "@/lib/fit";
 import { FitCriteria } from "./Fit";
 import { SIGNALS } from "@/lib/constants";
+import { useBusiness, bizName } from "./Business";
 import AnalysisBlock from "./AnalysisBlock";
 
 /* Side panel answering "Why might this organization need your company?" before saving */
@@ -27,13 +28,14 @@ export default function PreviewSheet({ preview, savedId, onSave, onClose, onLeav
     contacts: [],
   };
 
+  const { business } = useBusiness();
   return (
     <>
       <div className="scrim" onClick={onClose}></div>
       <aside className="sheet" role="dialog" aria-modal="true" aria-label={org.name}>
         <div className="sheet-head">
           <div>
-            <p className="eyebrow">Why might this organization need your company?</p>
+            <p className="eyebrow">{by === "sample" ? "Sample organization (fictional) · " : by === "agent" ? "Real organization · " : ""}Why might it need {bizName(business)}?</p>
             <h2 style={{ marginTop: 4 }}>{org.name}</h2>
             <p className="note" style={{ marginTop: 4 }}>{[org.sector, org.size, org.region].filter(Boolean).join(" · ")}</p>
             {org.agent && /^https?:\/\//.test(org.website || "") ? (
@@ -50,10 +52,11 @@ export default function PreviewSheet({ preview, savedId, onSave, onClose, onLeav
           </div>
         ) : null}
         {org.outside ? (
-          <p className="flag">Outside current focus: {(org.sector || "").startsWith("K") ? "K–12 outreach got no replies, and the current focus is adults." : "career coaches aren't a current target."}</p>
+          <p className="flag">Outside your current focus: {(org.sector || "").startsWith("K") ? "it serves children, and the app is set up for programs that serve adults." : "career coaches offer similar services, so they're more likely competitors than customers."}</p>
         ) : null}
         <div>
-          <h4 style={{ marginBottom: 8 }}>Fit against your criteria</h4>
+          <h4 style={{ marginBottom: 4 }}>How well it fits</h4>
+          <p className="note" style={{ marginBottom: 8 }}>Eight questions that describe an organization likely to buy a career-exploration program. ✓ yes, ✕ no, ? not known yet.</p>
           <FitCriteria prospect={pseudo} />
         </div>
         <AnalysisBlock analysis={analysis} by={by} />

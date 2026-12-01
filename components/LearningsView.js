@@ -14,12 +14,15 @@ export default function LearningsView() {
   if (mode === "loading") return <p className="muted">Loading…</p>;
 
   const head = (
-    <section>
+    <section data-tour="learnings">
       <p className="eyebrow">Learnings</p>
       <h1>What outreach is teaching you</h1>
       <p className="lede muted" style={{ marginTop: 10, maxWidth: "60ch" }}>
         Every response, including no response, is evidence about who your customer is. This page collects it.
       </p>
+      {list.some((p) => p.id.startsWith("sp-") || p.example) ? (
+        <p className="note" style={{ marginTop: 8 }}>Includes the fictional sample prospects. Remove them on the Prospects page to see only your own results.</p>
+      ) : null}
     </section>
   );
 
@@ -46,7 +49,7 @@ export default function LearningsView() {
   const reasons = {};
   entries.filter((e) => e.reason).forEach((e) => { (reasons[e.reason] = reasons[e.reason] || []).push(e); });
   list.filter((p) => p.status === "Not a Fit" && p.fitNote).forEach((p) => {
-    (reasons["Marked Not a Fit"] = reasons["Marked Not a Fit"] || []).push({ org: p.name, sector: p.sector, learned: p.fitNote });
+    (reasons["No reason picked (see note)"] = reasons["No reason picked (see note)"] || []).push({ org: p.name, sector: p.sector, learned: p.fitNote });
   });
   const reasonList = Object.entries(reasons).sort((a, b) => b[1].length - a[1].length);
 

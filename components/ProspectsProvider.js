@@ -72,7 +72,7 @@ export default function ProspectsProvider({ children }) {
       })
       .catch(() => {
         if (!alive) return;
-        toast("Couldn't load your prospects from the database. Check that supabase/schema.sql has been run.");
+        toast("Couldn't load your prospects. Refresh the page to try again.");
         apply({ mode: "memory", prospects: [] });
       });
     return () => { alive = false; };
@@ -89,7 +89,7 @@ export default function ProspectsProvider({ children }) {
     clearTimeout(calTimer.current);
     calTimer.current = setTimeout(() => {
       calendarSync().catch((e) => {
-        if (e && e.code === "calendar_expired") { setCalendarOn(false); toast("Google Calendar access expired. Reconnect it in Updates & calendar."); }
+        if (e && e.code === "calendar_expired") { setCalendarOn(false); toast("Google Calendar access expired. Reconnect it in Settings."); }
       });
     }, 4000);
   }, [toast]);
@@ -141,7 +141,7 @@ export default function ProspectsProvider({ children }) {
       setReloadKey((k) => k + 1);
       toast(`Sample data reloaded: ${n} prospects.`);
     } catch {
-      toast("Couldn't reset the sample data. Check that supabase/sample_data.sql has been run.");
+      toast("Couldn't reset the sample data. Try again in a minute.");
     }
   }, [toast]);
 
@@ -152,7 +152,7 @@ export default function ProspectsProvider({ children }) {
       setReloadKey((k) => k + 1);
       toast(`Loaded ${n} sample prospects. Your own prospects are unchanged.`);
     } catch {
-      toast("Couldn't load the sample prospects. Check that supabase/sample_data.sql has been run.");
+      toast("Couldn't load the sample prospects. Try again in a minute.");
     }
   }, [toast]);
 

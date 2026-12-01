@@ -9,14 +9,20 @@ import { usePathname, useRouter } from "next/navigation";
 import { useProspects } from "./ProspectsProvider";
 import { useAuth } from "./AuthProvider";
 import ThemeToggle from "./ThemeToggle";
+import { useTour } from "./Tour";
 
-const TABS = [["discover", "Discover"], ["prospects", "Prospects"], ["learnings", "Learnings"]];
+const TABS = [
+  ["discover", "Discover", "Find organizations with a career alignment problem"],
+  ["prospects", "Prospects", "Work through the ones you saved"],
+  ["learnings", "Learnings", "What your outreach is teaching you"],
+];
 const STORE_LABEL = { loading: "Connecting…", cloud: "Saved to your account", local: "Saved in this browser", memory: "Not saving right now" };
 
 function AccountMenu({ user, mode, onSignOut }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef(null);
   const pathname = usePathname();
+  const tour = useTour();
 
   useEffect(() => { setOpen(false); }, [pathname]);
 
@@ -33,7 +39,7 @@ function AccountMenu({ user, mode, onSignOut }) {
   const initial = email ? email.trim()[0].toUpperCase() : "";
 
   return (
-    <div className="account" ref={wrap}>
+    <div className="account" ref={wrap} data-tour="account">
       <button type="button" className="avatar" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}
         aria-label={user ? `Account menu for ${email}` : "Menu"} title={email || "Menu"}>
         {initial || (
@@ -50,12 +56,18 @@ function AccountMenu({ user, mode, onSignOut }) {
             <span className={"store " + mode}><i></i>{STORE_LABEL[mode]}</span>
           </div>
           <ThemeToggle variant="menu" />
+          <button type="button" role="menuitem" className="menu-item" onClick={() => { setOpen(false); tour.start(); }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01" />
+            </svg>
+            <span>Take the tour</span>
+          </button>
           {user ? (
             <Link role="menuitem" className="menu-item" href="/settings">
               <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" />
               </svg>
-              <span>Updates &amp; calendar</span>
+              <span>Settings</span>
             </Link>
           ) : null}
           {user ? (
@@ -101,10 +113,10 @@ export default function Header() {
         </Link>
         {showNav ? (
           <>
-            <nav className="tabs" aria-label="Views">
-              {TABS.map(([v, label]) => (
-                <Link key={v} href={"/" + v} className="tab" aria-current={pathname.startsWith("/" + v) ? "page" : undefined}>
-                  {label}
+            <nav className="tabs" aria-label="Views" data-tour="tabs">
+              {TABS.map(([v, label, hint], k) => (
+                <Link key={v} href={"/" + v} className="tab" title={hint} aria-current={pathname.startsWith("/" + v) ? "page" : undefined}>
+                  <span className="tab-num" aria-hidden="true">{k + 1}</span>{label}
                   {v === "prospects" && n ? <span className="n">{n}</span> : null}
                 </Link>
               ))}

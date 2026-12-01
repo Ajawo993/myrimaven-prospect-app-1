@@ -262,10 +262,16 @@ export default function ProspectProfileView() {
     <>
       <Link className="btn ghost back" href="/prospects">← All prospects</Link>
       <ModeBanner mode={mode} />
+      {p.example || p.id.startsWith("sp-") ? (
+        <p className="banner">
+          This is a <b>fictional sample prospect</b>. Its contacts, outreach and notes are made up to show how a prospect looks partway
+          through. Remove all samples from the Prospects page when you&apos;re ready for your own.
+        </p>
+      ) : null}
 
       <section className="phead">
         <div>
-          <p className="eyebrow">Prospect{p.example ? " · Example" : ""}</p>
+          <p className="eyebrow">Prospect{p.example || p.id.startsWith("sp-") ? " · Sample (fictional)" : ""}</p>
           <h1 style={{ marginTop: 4 }}>{p.name}</h1>
           <p className="meta">
             {[p.sector, p.size, p.region].filter(Boolean).join(" · ") || "Add sector and size in Details"}
@@ -280,6 +286,12 @@ export default function ProspectProfileView() {
       </section>
 
       <WorkflowGuide p={p} onStatus={moveTo} />
+
+      <nav className="jump" aria-label="On this page">
+        <span className="note">Jump to</span>
+        {[["why", "Evidence"], showJobs ? ["hiring", "Hiring"] : null, ["outreach", `Outreach (${p.outreach.length})`], ["next", "Next step"], ["fit", "Fit"], ["contacts", `Contacts (${p.contacts.length})`], ["notes", "Notes"]]
+          .filter(Boolean).map(([id, label]) => <a key={id} className="chip" href={`#${id}`}>{label}</a>)}
+      </nav>
 
       <div className="profile">
         <div className="col">
@@ -297,6 +309,13 @@ export default function ProspectProfileView() {
                 </button>
               </div>
             </div>
+            {aiOn && !research.busy && !rerun.busy && !research.result ? (
+              <p className="note">
+                <b>Research with AI</b> searches the web and job postings for new evidence, and you review it before anything is added.{" "}
+                <b>{p.analysis.generatedBy === "none" ? "Assess" : "Update"} with AI</b> re-reads what&apos;s already here (your evidence, contacts and
+                outreach) and rewrites the assessment.
+              </p>
+            ) : null}
             {research.busy ? (
               <p className="status-line">Searching the web and job postings, step by step. This can take up to a minute. <button className="btn ghost small" onClick={() => research.ctl && research.ctl.abort()}>Stop</button></p>
             ) : null}
@@ -320,7 +339,7 @@ export default function ProspectProfileView() {
           </section>
 
           {showJobs ? (
-            <section className="panel">
+            <section className="panel" id="hiring">
               <div className="panel-head">
                 <h2>Hiring activity</h2>
                 {server.jobs ? (
@@ -334,7 +353,7 @@ export default function ProspectProfileView() {
                 <div className="postings">
                   <p>
                     <b className="mono">{jobsCount(p.jobs)}</b> postings in the last {p.jobs.searched.days} days, <b className="mono">{p.jobs.peopleRoles}</b> in HR, training or talent roles.{" "}
-                    <span className="note">Adzuna, checked {fmtDate(p.jobs.checkedAt)}.</span>
+                    <span className="note">From Adzuna, a job-search site, checked {fmtDate(p.jobs.checkedAt)}.</span>
                   </p>
                   {p.jobs.sample.length ? (
                     <ul>
@@ -413,7 +432,7 @@ export default function ProspectProfileView() {
         <div className="col">
           <section className="panel" id="next">
             <h2>Status and next step</h2>
-            <label className="f">Status
+            <label className="f">Status <span className="note">(or use the Move to… buttons at the top)</span>
               <select id="p-status" value={p.status} onChange={setField("status")}>
                 {STATUSES.map((s) => <option key={s}>{s}</option>)}
               </select>
@@ -421,7 +440,7 @@ export default function ProspectProfileView() {
             <label className="f">{p.status === "Not a Fit" ? "Why isn't it a fit?" : "Why this status?"}
               <textarea id="p-fitnote" rows={2} value={p.fitNote} onChange={setField("fitNote")} placeholder={p.status === "Not a Fit" ? "This feeds your Learnings" : "Optional"} />
             </label>
-            <label className="f">Next action <span className="note">(shows on your list and in the daily email)</span>
+            <label className="f">Next action <span className="note">(shows on your Prospects list, and in your <Link href="/settings">daily email</Link> if you turn it on)</span>
               <input type="text" id="p-next" value={p.nextAction} onChange={setField("nextAction")} placeholder="e.g. Ask for an intro to the VP People" />
             </label>
             <label className="f">Follow-up date
@@ -482,7 +501,7 @@ export default function ProspectProfileView() {
                     <select name="authority" id="c-auth" defaultValue="Unknown">{AUTH.map((a) => <option key={a}>{a}</option>)}</select>
                   </label>
                   <label className="f">Connection
-                    <select name="connection" id="c-conn" defaultValue="Warm">{CONNECTIONS.map((a) => <option key={a} value={a}>{CONN_LABEL[a]}</option>)}</select>
+                    <select name="connection" id="c-conn" defaultValue="Unknown">{CONNECTIONS.map((a) => <option key={a} value={a}>{CONN_LABEL[a]}</option>)}</select>
                   </label>
                 </div>
                 <label className="f">Notes<input type="text" name="notes" id="c-notes" placeholder="How you know them, what they care about" /></label>
@@ -491,7 +510,7 @@ export default function ProspectProfileView() {
             </details>
           </section>
 
-          <section className="panel">
+          <section className="panel" id="notes">
             <h2>Notes</h2>
             <textarea id="p-notes" rows={4} value={p.notes} onChange={setField("notes")} placeholder="Anything else worth remembering" />
             <details className="form">

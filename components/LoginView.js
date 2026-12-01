@@ -10,6 +10,8 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "./AuthProvider";
 import { supabase, supabaseConfigProblem, enabledProviders } from "@/lib/supabase";
 
+if (typeof window !== "undefined" && supabaseConfigProblem) console.error("[login] Supabase settings problem (fix in Vercel → Environment Variables, then redeploy): " + supabaseConfigProblem);
+
 /* Only send people back to a page inside this app */
 function nextPath() {
   if (typeof window === "undefined") return "/discover";
@@ -46,14 +48,15 @@ function friendly(error, providerName) {
   if (m.includes("email not confirmed")) return "Confirm your email first. Open the confirmation link we sent you, then sign in.";
   if (m.includes("rate limit") || (error && error.status === 429)) return "Too many attempts. Wait a minute, then try again.";
   if (m.includes("password") && m.includes("character")) return "Use a password with at least 8 characters.";
-  if (m.includes("provider is not enabled") || m.includes("unsupported provider")) return `${providerName || "That"} sign-in isn't turned on in Supabase yet.`;
+  if (m.includes("provider is not enabled") || m.includes("unsupported provider")) return `${providerName || "That"} sign-in isn't available yet. Use your email instead.`;
   if (m.includes("signups not allowed") || m.includes("signup is disabled")) return "New accounts are turned off for this app.";
-  if (m.includes("email address not authorized")) return "The app can't email that address yet. Its email service only sends to the app's own team until a custom email sender is set up in Supabase.";
+  if (m.includes("email address not authorized")) return "The app can't send email to that address yet. Sign in with a password, or with Google or GitHub if they're shown.";
   if (m.includes("different from the old password")) return "Choose a password you haven't used for this account before.";
   if (m.includes("session missing") || m.includes("session not found")) return "This reset link has expired or was already used. Request a new one.";
-  if (m.includes("failed to fetch") || m.includes("network") || m.includes("load failed")) return "Couldn't reach Supabase. Check that NEXT_PUBLIC_SUPABASE_URL in Vercel is your Project URL, then redeploy.";
+  if (m.includes("failed to fetch") || m.includes("network") || m.includes("load failed")) { console.error("[login] can't reach Supabase: check NEXT_PUBLIC_SUPABASE_URL in Vercel", error); return "Couldn't reach the sign-in service. Check your internet connection and try again."; }
   if (m.includes("did not match the expected pattern") || m.includes("invalid header") || m.includes("invalid api key")) {
-    return "Supabase rejected the app's settings. In Vercel, re-enter NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY with no spaces or quotes, then redeploy.";
+    console.error("[login] Supabase rejected the app's settings: re-enter NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in Vercel", error);
+    return "Sign-in isn't working right now because of a problem with the app's setup. Please try again later.";
   }
   return (error && error.message) || "Something went wrong. Try again.";
 }
@@ -192,12 +195,16 @@ export default function LoginView() {
     <div className="auth-wrap">
       <section className="auth-intro">
         <p className="eyebrow">Prospect Desk</p>
-        <h1>Sign in to pick up where you left off</h1>
-        <p className="lede">Find organizations with a real reason to talk to your company, qualify them, and keep what every conversation teaches you in one place.</p>
+        <h1>Find the organizations most likely to buy your career-exploration program</h1>
+        <p className="lede">
+          Prospect Desk is a sales workspace for businesses that sell career exploration to employers, colleges and non-profits.
+          It finds organizations whose people are ending up in the wrong jobs or programs, helps you check whether each one is
+          worth contacting, and keeps track of every conversation.
+        </p>
         <ol className="steps">
-          <li><b>Find</b> an organization showing a signal</li>
-          <li><b>Qualify</b> the problem and the right contact</li>
-          <li><b>Contact and learn</b>, even from a no</li>
+          <li><b>Find</b> organizations with signs of the problem, like high staff turnover or workers needing to retrain</li>
+          <li><b>Check</b> the evidence and find the person to talk to</li>
+          <li><b>Reach out and learn</b> from every reply, even a no</li>
         </ol>
       </section>
 
@@ -206,13 +213,13 @@ export default function LoginView() {
 
         {!configured && supabaseConfigProblem ? (
           <div className="auth-msg err" role="alert">
-            Sign-in is set up incorrectly in Vercel: {supabaseConfigProblem} Fix it under Settings → Environment Variables, then redeploy.
+            Sign-in isn&apos;t working right now because of a problem with the app&apos;s setup. Please try again later.
           </div>
         ) : null}
 
         {!configured && !supabaseConfigProblem ? (
           <div className="auth-msg warn">
-            Sign-in isn&apos;t connected yet. It turns on once Supabase is set up for this app.{" "}
+            Accounts aren&apos;t available in this version, so your work is saved in this browser only.{" "}
             <Link href="/discover">Continue without signing in</Link>
           </div>
         ) : null}

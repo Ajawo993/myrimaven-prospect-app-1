@@ -9,10 +9,10 @@ import { fitOf } from "@/lib/fit";
 import { todayISO } from "@/lib/format";
 
 export const STAGES = [
-  { status: "Needs Validation", n: 1, label: "Check", what: "Is the problem real? Confirm the evidence and fit." },
-  { status: "Potential Fit", n: 2, label: "Find a contact", what: "Find who owns the problem or budget." },
-  { status: "Contacted", n: 3, label: "Reach out", what: "You've made contact. Log every reply." },
-  { status: "Follow-Up", n: 4, label: "Follow up", what: "They're talking. Keep a next step and date." },
+  { status: "Needs Validation", n: 1, label: "Needs Validation", what: "Check the problem is real and it fits." },
+  { status: "Potential Fit", n: 2, label: "Potential Fit", what: "Looks good. Find who to talk to." },
+  { status: "Contacted", n: 3, label: "Contacted", what: "You've reached out. Log every reply." },
+  { status: "Follow-Up", n: 4, label: "Follow-Up", what: "They're talking. Keep a next step and date." },
 ];
 export const RULED_OUT = "Not a Fit";
 
@@ -27,8 +27,8 @@ export function checklist(p) {
     case "Needs Validation":
       return [
         { done: p.analysis.evidence.some((e) => e.checked), text: "Tick the evidence you've confirmed is true", short: "Confirm the evidence", to: "why" },
-        { done: dealAnswered, text: "Answer the three deal-breaker fit questions: serves adults, has the problem, open to outside tools", short: "Answer the fit questions", to: "fit" },
-        { done: false, decide: true, text: "Decide: worth pursuing → Potential Fit. Fails a deal-breaker → Not a Fit.", short: "Decide if it's worth pursuing", to: "next" },
+        { done: dealAnswered, text: "Answer the three must-have fit questions: serves adults, has the problem, open to outside tools", short: "Answer the fit questions", to: "fit" },
+        { done: false, decide: true, text: "Decide: worth pursuing → Potential Fit. Fails a must-have → Not a Fit.", short: "Decide if it's worth pursuing", to: "next" },
       ];
     case "Potential Fit":
       return [
@@ -82,13 +82,12 @@ function go(to) {
 export function PipelineSteps({ list, value, onChange }) {
   const count = (s) => list.filter((p) => p.status === s).length;
   return (
-    <div className="pipeline" role="group" aria-label="Filter by stage">
+    <div className="pipeline" role="group" aria-label="Filter by stage" data-tour="stages">
       <div className="stages">
         {STAGES.map((s) => (
           <button key={s.status} type="button" className="stage" aria-pressed={value === s.status} onClick={() => onChange(value === s.status ? "all" : s.status)}>
             <span className="stage-top"><span className="num">{s.n}</span><b>{s.label}</b><span className="count mono">{count(s.status)}</span></span>
             <span className="stage-what">{s.what}</span>
-            <span className="stage-status">{s.status}</span>
           </button>
         ))}
       </div>
@@ -108,7 +107,7 @@ export function WorkflowGuide({ p, onStatus }) {
   const stage = STAGES.find((s) => s.status === p.status);
   const left = items.filter((x) => !x.done && !x.decide).length;
   return (
-    <section className="panel guide" aria-label="What to do next">
+    <section className="panel guide" aria-label="What to do next" data-tour="guide">
       <ol className="guide-steps">
         {STAGES.map((s) => {
           const state = p.status === RULED_OUT ? "off" : s.n < (stage ? stage.n : 0) ? "past" : s.status === p.status ? "now" : "later";
@@ -124,7 +123,7 @@ export function WorkflowGuide({ p, onStatus }) {
 
       <div className="guide-body">
         <div>
-          <h2>{stage ? `Step ${stage.n}: ${stage.label}` : "Ruled out"}</h2>
+          <h2>{stage ? `Step ${stage.n} of 4: ${stage.label}` : "Not a Fit (ruled out)"}</h2>
           <p className="note">{stage ? stage.what : "This prospect is closed. You can reopen it if things change."}{left ? ` ${left} thing${left === 1 ? "" : "s"} left to do.` : ""}</p>
         </div>
         <ul className="todo">

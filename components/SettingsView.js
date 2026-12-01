@@ -1,6 +1,6 @@
 "use client";
 
-/* /settings — Updates & calendar.
+/* /settings — About your business, the daily update email, and Google Calendar.
    Daily update: one email a day to you (never to prospects) with what's due and Claude's draft follow-ups.
    Google Calendar: each follow-up date becomes an all-day event on your calendar, kept in sync. */
 
@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useProspects } from "./ProspectsProvider";
 import { getUpdates, setUpdates, sendTestUpdate, calendarStart, calendarSync, calendarDisconnect } from "@/lib/api";
+import { useBusiness, BusinessForm } from "./Business";
 
 const RETURN_MSG = {
   connected: "Google Calendar connected. Your follow-up dates are on it now.",
@@ -25,6 +26,7 @@ export default function SettingsView() {
   const [data, setData] = useState(null); // { config, settings }
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
+  const { business } = useBusiness();
 
   const load = () => getUpdates().then((r) => { setData(r); setErr(""); if (r.settings) setCalendarOn(r.settings.calendar.connected); })
     .catch((e) => setErr(errText(e, "Couldn't load your settings.")));
@@ -42,19 +44,27 @@ export default function SettingsView() {
 
   const head = (
     <section>
-      <p className="eyebrow">Updates &amp; calendar</p>
-      <h1>Stay on top of follow-ups</h1>
+      <p className="eyebrow">Settings</p>
+      <h1>Your business, email and calendar</h1>
       <p className="lede muted" style={{ marginTop: 10, maxWidth: "62ch" }}>
-        A daily email to you with what&apos;s due, and your follow-up dates on Google Calendar. Prospect Desk never emails a prospect:
-        any message in the update is a draft for you to edit and send yourself.
+        Tell the app whose customers you&apos;re finding, get a daily email of follow-ups, and put follow-up dates on Google Calendar.
+        Prospect Desk never emails a prospect: any message in the daily email is a draft for you to edit and send yourself.
       </p>
     </section>
   );
 
+  const about = (
+    <section className="panel">
+      <div className="panel-head"><h2>About your business</h2>{business ? <span className="saved">Saved</span> : null}</div>
+      <p className="note">Used across the app wherever it explains why an organization might need you.</p>
+      <BusinessForm key={business ? business.name : "new"} business={business} onSaved={() => toast("Business details saved.")} />
+    </section>
+  );
+
   if (mode === "loading") return <p className="muted">Loading…</p>;
-  if (mode !== "cloud") return <>{head}<p className="banner">Sign in to use the daily update and Google Calendar.</p></>;
-  if (err) return <>{head}<p className="banner">{err}</p></>;
-  if (!data) return <>{head}<p className="muted">Loading…</p></>;
+  if (mode !== "cloud") return <>{head}{about}<p className="banner">Sign in to use the daily email and Google Calendar.</p></>;
+  if (err) return <>{head}{about}<p className="banner">{err}</p></>;
+  if (!data) return <>{head}{about}<p className="muted">Loading…</p></>;
 
   const { config, settings: s } = data;
   const due = list.filter((p) => p.followUpDate && p.status !== "Not a Fit").length;
@@ -86,6 +96,7 @@ export default function SettingsView() {
   return (
     <>
       {head}
+      {about}
 
       <section className="panel">
         <div className="panel-head">
@@ -93,7 +104,7 @@ export default function SettingsView() {
           {s && s.dailyEmail ? <span className="saved">On</span> : null}
         </div>
         {!config.email ? (
-          <p className="note">Not set up on this server yet. It needs RESEND_API_KEY and SUPABASE_SECRET_KEY in Vercel.</p>
+          <p className="note">The daily email isn&apos;t available in this version of the app yet.</p>
         ) : (
           <>
             <label className="toggle switch-row">
@@ -101,7 +112,7 @@ export default function SettingsView() {
               <span>Email me each morning (about 7 a.m.) when follow-ups are due or coming up</span>
             </label>
             <p className="note">
-              Goes to <b>{s.email}</b>. Claude writes a short summary and a first-draft message for each follow-up that&apos;s due;
+              Goes to <b>{s.email}</b>. The app&apos;s AI assistant writes a short summary and a first-draft message for each follow-up that&apos;s due;
               if the AI is unavailable, you still get the plain list. Days with nothing due are skipped.
               {s.lastSent ? ` Last sent ${s.lastSent}.` : ""}
             </p>
@@ -120,7 +131,7 @@ export default function SettingsView() {
           {s && s.calendar.connected ? <span className="saved">Connected</span> : null}
         </div>
         {!config.calendar ? (
-          <p className="note">Not set up on this server yet. It needs GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and SUPABASE_SECRET_KEY in Vercel.</p>
+          <p className="note">Google Calendar isn&apos;t available in this version of the app yet.</p>
         ) : s.calendar.connected ? (
           <>
             <p>

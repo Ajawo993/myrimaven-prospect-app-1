@@ -77,8 +77,8 @@ export default function ProspectListView() {
           <p className="eyebrow">Prospects</p>
           <h1>Your prospects</h1>
           <p className="lede muted" style={{ marginTop: 8, maxWidth: "60ch" }}>
-            Organizations you saved from Discover. Each one moves through four steps: check the evidence, find a contact,
-            reach out, follow up. Open a prospect to see exactly what to do next.
+            Organizations you saved from Discover. Each one moves through four stages, left to right below: check it&apos;s a real fit,
+            find who to talk to, reach out, and follow up. Open a prospect and it tells you what to do next.
           </p>
         </div>
         <div className="row" style={{ flex: "0 0 auto" }}>
@@ -98,7 +98,7 @@ export default function ProspectListView() {
             </span>
           ) : (
             <button className="btn ghost small" onClick={() => setConfirmFresh(true)}
-              title="Removes the sample prospects so you can add your own. You can load them again any time.">Start fresh</button>
+              title="Removes the fictional sample prospects. Your own prospects stay. You can load them again any time.">Remove samples</button>
           )) : null}
           {list.length && mode !== "cloud" && !hasSample ? (confirmClear ? (
             <span className="confirm">
@@ -124,7 +124,7 @@ export default function ProspectListView() {
         <div className="panel empty">
           <h2>A fresh start</h2>
           <p>{mode === "cloud"
-            ? "Save an organization from Discover when it looks worth investigating. Or, to see how the app looks after a few weeks of outreach, load the 40 sample prospects. You can remove them again with Start fresh."
+            ? "Save an organization from Discover when it looks worth investigating. Or, to see how the app looks after a few weeks of outreach, load the 40 sample prospects. You can remove them again with Remove samples."
             : "Save an organization from Discover when it looks worth investigating. To see how a qualified prospect looks, load three worked examples."}</p>
           <div className="row" style={{ justifyContent: "center" }}>
             <button className="btn primary" disabled={loadingSample} onClick={onLoadSample}>
@@ -146,7 +146,7 @@ export default function ProspectListView() {
     <>
       {head}
 
-      <section className="panel">
+      <section className="panel" data-tour="comingup">
         <div className="panel-head">
           <h2>Coming up</h2>
           <span className="note">{followUps.length ? `${followUps.length} scheduled, soonest first` : "Give a prospect a follow-up date and it shows up here"}</span>
@@ -190,7 +190,7 @@ export default function ProspectListView() {
           return (
             <Link key={p.id} className="prow" href={`/prospects/${p.id}`}>
               <span className="nm">
-                <b>{p.name}{p.example ? <span className="ex">Example</span> : null}</b>
+                <b>{p.name}{isSample(p) ? <span className="ex" title="A fictional prospect, for practice">Sample</span> : null}</b>
                 <span>
                   {p.sector || "Sector not set"} · {p.contacts.length} contact{p.contacts.length === 1 ? "" : "s"}
                   {p.contacts.some((c) => c.authority === "Decision-maker") ? " · decision-maker found" : ""}

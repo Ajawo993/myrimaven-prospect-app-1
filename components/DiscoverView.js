@@ -8,6 +8,8 @@ import { useProspects } from "./ProspectsProvider";
 import { FitPill, HowRate } from "./Fit";
 import PreviewSheet from "./PreviewSheet";
 import { SIGNALS } from "@/lib/constants";
+import Link from "next/link";
+import { useBusiness, bizName } from "./Business";
 import { CRIT, RANK, decodeFit, fitOf } from "@/lib/fit";
 import { newProspect, jobsText, jobsEvidence, guessSignals } from "@/lib/prospect";
 import { aiAnalysis, aiSuggest, aiFind, fetchJobs, aiErr } from "@/lib/api";
@@ -27,6 +29,7 @@ export default function DiscoverView() {
   const [signal, setSignal] = useState("all");
   const [rating, setRating] = useState("all");
   const [showOutside, setShowOutside] = useState(false);
+  const { business } = useBusiness();
   const [source, setSource] = useState("all"); // all | agent (real, found by the weekly agent) | sample
   const [form, setForm] = useState({ sq: "", sr: "", an: "", aw: "", ar: "", ax: "" });
   const setField = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -228,6 +231,13 @@ export default function DiscoverView() {
     router.push(`/prospects/${np.id}`);
   }
 
+  /* One-click save from a card: stays on Discover so you can keep browsing */
+  function quickSave(c) {
+    if (findSaved(c)) return;
+    save(newProspect(c, c.analysis, c.agent ? "agent" : "sample"));
+    toast(`Saved ${c.name} to Prospects. Keep browsing, or open Prospects to start checking it.`);
+  }
+
   function onSavePreview() {
     const np = newProspect(preview.org, preview.analysis, preview.by);
     save(np);
@@ -247,10 +257,17 @@ export default function DiscoverView() {
         <p className="lede muted" style={{ marginTop: 10, maxWidth: "66ch" }}>
           A <b>career alignment problem</b> is when people end up in jobs or programs that don&apos;t suit them, and the organization
           pays for it: staff quit early, students switch programs or drop out, workers need retraining when jobs change, or
-          roles stay hard to fill. Organizations with one of these problems are the ones most likely to need a career-exploration tool.
+          roles stay hard to fill. Organizations with one of these problems are the ones most likely to need a career-exploration program.
+        </p>
+        <p className="bizline">
+          {business ? (
+            <>You&apos;re finding customers for <b>{business.name}</b>: {business.offer.charAt(0).toLowerCase() + business.offer.slice(1).replace(/\.$/, "")}, for {business.audience.charAt(0).toLowerCase() + business.audience.slice(1).replace(/\.$/, "")}. <Link href="/settings">Edit</Link></>
+          ) : (
+            <>Tell the app about your business in <Link href="/settings">Settings</Link> so it can explain why each organization might need you.</>
+          )}
         </p>
         <details className="explain">
-          <summary>The four signs we look for, and how to use this page</summary>
+          <summary>The four signals we look for, and how to use this page</summary>
           <div className="explain-body">
             <dl className="signs">
               <div><dt>{SIGNALS.retention}</dt><dd>People leave in their first year because the work wasn&apos;t what they expected.</dd></div>
@@ -259,8 +276,8 @@ export default function DiscoverView() {
               <div><dt>{SIGNALS.pipeline}</dt><dd>Roles are hard to fill, so the organization needs to steer people toward them.</dd></div>
             </dl>
             <ol className="howto">
-              <li><b>Browse.</b> Filter by fit or by sign. Best fits are listed first.</li>
-              <li><b>Check.</b> Open <i>Why is this a prospect?</i> to see the evidence and what&apos;s still unknown.</li>
+              <li><b>Browse.</b> Filter by fit or by signal. Best fits are listed first.</li>
+              <li><b>Check.</b> Click <i>View details</i> to see the evidence, the fit rating and what&apos;s still unknown.</li>
               <li><b>Save.</b> Save the promising ones. They go to Prospects, which walks you through the next steps.</li>
             </ol>
           </div>
@@ -268,7 +285,7 @@ export default function DiscoverView() {
       </section>
 
       <div className="discover">
-        <div className="filters">
+        <div className="filters" data-tour="filters">
           <div className="filterbar">
             <label className="f grow">Search
               <input type="search" id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, sector or region" />
@@ -287,26 +304,33 @@ export default function DiscoverView() {
               <label className="f">Source
                 <select id="source" value={source} onChange={(e) => setSource(e.target.value)}>
                   <option value="all">All organizations</option>
-                  <option value="agent">Real, found by agent ({realCount})</option>
-                  <option value="sample">Samples ({catalog.length - realCount})</option>
+                  <option value="agent">Real only ({realCount})</option>
+                  <option value="sample">Fictional samples only ({catalog.length - realCount})</option>
                 </select>
               </label>
             ) : null}
-            <label className="f">Focus
+            <label className="f">Audience
               <select id="showOutside" value={showOutside ? "all" : "focus"} onChange={(e) => setShowOutside(e.target.value === "all")}>
-                <option value="focus">Current focus</option>
-                <option value="all">Include outside focus ({outsideCount})</option>
+                <option value="focus">Serve adults (current focus)</option>
+                <option value="all">Also show schools and career coaches ({outsideCount})</option>
               </select>
             </label>
           </div>
+          <p className="srcnote">
+            <span className="tag sample">Sample</span> organizations are fictional, for practice.{" "}
+            {realCount ? <><span className="tag real">Real</span> ones were found on the web by the app&apos;s weekly search, with links to the evidence.</> : "Real organizations are added each week by the app's web search."}
+            {discovery ? (discovery.status === "ok"
+              ? ` Last search ${fmtDay(discovery.ran_at)}: ${discovery.added} added.`
+              : ` The last weekly search (${fmtDay(discovery.ran_at)}) didn't finish; it tries again the next day.`) : ""}
+          </p>
           <div className="resultline">
             <span className="note">{cards.length} organization{cards.length === 1 ? "" : "s"}, best fit first</span>
             <HowRate />
           </div>
 
           <div className="cards">
-            {cards.length ? cards.map(({ c, f }) => (
-              <article key={c.key} className="org">
+            {cards.length ? cards.map(({ c, f }, idx) => (
+              <article key={c.key} className="org" data-tour={idx === 0 ? "card" : undefined}>
                 <div>
                   <div className="org-top">
                     <h3>{c.name}</h3>
@@ -316,30 +340,28 @@ export default function DiscoverView() {
                 </div>
                 <div className="fitline">
                   <FitPill f={f} />
-                  <span>{f.yes.length} of {CRIT.length} criteria</span>
-                  {c.outside ? <span className="tag out">Outside focus</span> : null}
-                  {c.agent ? <span className="tag real" title={c.foundAt ? `Found ${fmtDay(c.foundAt)}` : ""}>Real</span> : null}
+                  <span title="How many of the eight fit questions are a yes">{f.yes.length} of {CRIT.length} fit questions met</span>
+                  {c.outside ? <span className="tag out" title={(c.sector || "").startsWith("K") ? "Serves children: outside your current focus on adults" : "Career coaches are more likely competitors than customers"}>Outside focus</span> : null}
+                  {c.agent ? <span className="tag real" title={c.foundAt ? `Found ${fmtDay(c.foundAt)}` : ""}>Real</span> : <span className="tag sample" title="A fictional organization, for practice">Sample</span>}
                 </div>
                 <p className="sum">{c.summary}</p>
                 <div className="foot">
-                  <button className="btn small" onClick={() => openPreview({ org: c, analysis: c.analysis, by: c.agent ? "agent" : "sample" })}>Why is this a prospect?</button>
+                  <button className="btn small" onClick={() => openPreview({ org: c, analysis: c.analysis, by: c.agent ? "agent" : "sample" })}>View details</button>
+                  {findSaved(c)
+                    ? <Link className="btn small ghost" href={`/prospects/${findSaved(c).id}`}>Open prospect →</Link>
+                    : <button className="btn small primary" onClick={() => quickSave(c)} title="Add it to your Prospects without leaving this page">Save</button>}
                 </div>
               </article>
             )) : <p className="note">No organizations match. Clear the search or change a filter.</p>}
           </div>
-          <p className="note">
-            Organizations marked Real were found on the web by the weekly discovery agent, with links to its evidence. The rest are fictional samples for practice and demos.
-            {discovery ? (discovery.status === "ok"
-              ? ` Last updated ${fmtDay(discovery.ran_at)}: ${discovery.added} added.`
-              : ` The last weekly search (${fmtDay(discovery.ran_at)}) didn't finish, so nothing new was added; it tries again the next day.`) : ""}
-          </p>
         </div>
 
-        <aside className="ai">
+        <aside className="ai" data-tour="ai">
+          <p className="aside-intro"><b>Not finding the right one?</b> Most people just browse the list. Use these to search for more or add one you already know.</p>
           {aiOn && server.web ? (
           <div className="panel">
             <div>
-              <h2>Find organizations</h2>
+              <h2>Search the web with AI</h2>
               <p className="note">Describe who you&apos;re looking for. An AI agent searches the web for real organizations, and each one links to the page it was found on. It skips ones you&apos;ve already saved.</p>
             </div>
             <label className="f">Looking for
@@ -381,7 +403,7 @@ export default function DiscoverView() {
           ) : aiOn ? (
           <div className="panel">
             <div>
-              <h2>Suggest organizations</h2>
+              <h2>Get AI suggestions</h2>
               <p className="note">Describe who you&apos;re looking for. Suggestions are unverified until you check them.{server.jobs ? " Each named organization shows its live job-posting count." : ""}</p>
             </div>
             <label className="f">Looking for
@@ -436,9 +458,9 @@ export default function DiscoverView() {
 
           <details className="panel addorg" open={aiOn || undefined}>
             <summary>
-              <h2>{aiOn ? "Analyze an organization" : "Add an organization"}</h2>
+              <h2>{aiOn ? "Check an organization you know" : "Add an organization you know"}</h2>
               <p className="note">{aiOn
-                ? <>Get its fit rating, why it might need your company, the evidence, and what&apos;s still unknown.{server.jobs ? " Recent job postings are pulled in first." : ""}</>
+                ? <>Get its fit rating, why it might need {bizName(business)}, the evidence, and what&apos;s still unknown.{server.jobs ? " Recent job postings are pulled in first." : ""}</>
                 : "Found one that isn't in the list? Save it as a prospect and fill in the fit yourself."}</p>
             </summary>
             <label className="f">Organization name
