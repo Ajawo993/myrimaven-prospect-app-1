@@ -6,12 +6,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useProspects } from "./ProspectsProvider";
 import { FitPill, HowRate } from "./Fit";
-import { STATUSES } from "@/lib/constants";
 import { CRIT, fitOf, fitSort } from "@/lib/fit";
 import { cls, fmtDate, whenClass, whenText } from "@/lib/format";
 import { prospectsCsv, outreachCsv, downloadCsv } from "@/lib/csv";
 import { browserProspects, copyDismissed, dismissCopy } from "@/lib/storage";
 import { upgrade } from "@/lib/prospect";
+import { PipelineSteps, nextHint } from "./Workflow";
 
 const SORTERS = {
   fit: fitSort,
@@ -73,7 +73,14 @@ export default function ProspectListView() {
   const head = (
     <>
       <section className="head-row">
-        <div><p className="eyebrow">Prospects</p><h1>Your prospects</h1></div>
+        <div>
+          <p className="eyebrow">Prospects</p>
+          <h1>Your prospects</h1>
+          <p className="lede muted" style={{ marginTop: 8, maxWidth: "60ch" }}>
+            Organizations you saved from Discover. Each one moves through four steps: check the evidence, find a contact,
+            reach out, follow up. Open a prospect to see exactly what to do next.
+          </p>
+        </div>
         <div className="row" style={{ flex: "0 0 auto" }}>
           {list.length && !hasSample ? (
             <button className="btn" disabled={loadingSample} onClick={onLoadSample}
@@ -133,7 +140,6 @@ export default function ProspectListView() {
   const followUps = list
     .filter((p) => p.followUpDate && p.status !== "Not a Fit")
     .sort((a, b) => a.followUpDate.localeCompare(b.followUpDate));
-  const counts = Object.fromEntries(STATUSES.map((s) => [s, list.filter((p) => p.status === s).length]));
   const rows = list.filter((p) => statusFilter === "all" || p.status === statusFilter).sort(SORTERS[sort]);
 
   return (
@@ -142,8 +148,8 @@ export default function ProspectListView() {
 
       <section className="panel">
         <div className="panel-head">
-          <h2>Follow-ups</h2>
-          <span className="note">{followUps.length ? `${followUps.length} scheduled` : "Set a next step on a prospect to see it here"}</span>
+          <h2>Coming up</h2>
+          <span className="note">{followUps.length ? `${followUps.length} scheduled, soonest first` : "Give a prospect a follow-up date and it shows up here"}</span>
         </div>
         {followUps.length ? (
           <div className="fu">
@@ -158,12 +164,12 @@ export default function ProspectListView() {
         ) : null}
       </section>
 
+      <PipelineSteps list={list} value={statusFilter} onChange={setStatusFilter} />
+
       <div className="toolbar">
-        <div className="chips">
-          {[["all", `All (${list.length})`], ...STATUSES.map((s) => [s, `${s} (${counts[s]})`])].map(([k, l]) => (
-            <button key={k} className="chip" aria-pressed={statusFilter === k} onClick={() => setStatusFilter(k)}>{l}</button>
-          ))}
-        </div>
+        <span className="note">
+          {statusFilter === "all" ? `All ${list.length} prospects` : `${rows.length} in ${statusFilter}`}. Click a row to open it.
+        </span>
         <div className="row" style={{ flex: "0 0 auto" }}>
           <label className="f" style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>Sort
             <select id="sort" value={sort} onChange={(e) => setSort(e.target.value)}>
@@ -193,7 +199,7 @@ export default function ProspectListView() {
               <span className="c-fit"><FitPill f={f} /> <span className="note mono">{f.yes.length}/{CRIT.length}</span></span>
               <span className="c-status"><span className={`pill st-${cls(p.status)}`}>{p.status}</span></span>
               <span className="cell c-problem">{p.analysis.problems[0] ? p.analysis.problems[0].title : "Not identified"}</span>
-              <span className="cell c-next muted">{p.nextAction || "—"}</span>
+              <span className="cell c-next muted">{(() => { const h = nextHint(p); return h.mine ? h.text : h.text ? <i className="hint">To do: {h.text}</i> : "—"; })()}</span>
               <span className="cell c-fu">{p.followUpDate ? <span className={`when mono ${whenClass(p.followUpDate)}`}>{fmtDate(p.followUpDate)}</span> : null}</span>
             </Link>
           );

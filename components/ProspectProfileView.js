@@ -14,6 +14,7 @@ import { CRIT, fitOf } from "@/lib/fit";
 import { clone, cls, fmtDate, todayISO, uid } from "@/lib/format";
 import { jobsText, jobsEvidence, jobsCount } from "@/lib/prospect";
 import { aiAnalysis, aiResearch, fetchJobs, aiErr } from "@/lib/api";
+import { WorkflowGuide } from "./Workflow";
 
 export default function ProspectProfileView() {
   const { id } = useParams();
@@ -50,6 +51,20 @@ export default function ProspectProfileView() {
     const after = fitOf(next).rating;
     if (after !== before) notes.push(`fit rating ${before} → ${after}`);
     return notes;
+  }
+
+  /* Moving a prospect to the next stage from the guide */
+  const AFTER = {
+    "Potential Fit": "Moved to Potential Fit. Next: add a contact and plan your first message.",
+    Contacted: "Moved to Contacted. Log the outreach below so you remember what you sent.",
+    "Follow-Up": "Moved to Follow-Up. Keep a next step and a date on it.",
+    "Not a Fit": "Moved to Not a Fit. Write why in Status and next step: it feeds your Learnings.",
+    "Needs Validation": "Reopened. Start again by checking the evidence.",
+  };
+  function moveTo(s) {
+    edit((n) => { n.status = s; });
+    toast(AFTER[s] || `Status set to ${s}.`);
+    if (s === "Not a Fit") setTimeout(() => { const el = document.getElementById("p-fitnote"); if (el) el.focus(); }, 50);
   }
 
   function setFit(k, v) {
@@ -264,9 +279,11 @@ export default function ProspectProfileView() {
         </div>
       </section>
 
+      <WorkflowGuide p={p} onStatus={moveTo} />
+
       <div className="profile">
         <div className="col">
-          <section className="panel">
+          <section className="panel" id="why">
             <div className="panel-head">
               <h2>Why is this a prospect?</h2>
               <div className="row" style={{ gap: 6 }}>
@@ -335,7 +352,7 @@ export default function ProspectProfileView() {
             </section>
           ) : null}
 
-          <section className="panel">
+          <section className="panel" id="outreach">
             <div className="panel-head">
               <h2>Outreach and what you learned</h2>
               <span className="note">{p.outreach.length} logged</span>
@@ -394,13 +411,7 @@ export default function ProspectProfileView() {
         </div>
 
         <div className="col">
-          <section className="panel">
-            <h2>Fit rating</h2>
-            <FitCriteria prospect={p} onSet={setFit} />
-            <HowRate />
-          </section>
-
-          <section className="panel">
+          <section className="panel" id="next">
             <h2>Status and next step</h2>
             <label className="f">Status
               <select id="p-status" value={p.status} onChange={setField("status")}>
@@ -410,7 +421,7 @@ export default function ProspectProfileView() {
             <label className="f">{p.status === "Not a Fit" ? "Why isn't it a fit?" : "Why this status?"}
               <textarea id="p-fitnote" rows={2} value={p.fitNote} onChange={setField("fitNote")} placeholder={p.status === "Not a Fit" ? "This feeds your Learnings" : "Optional"} />
             </label>
-            <label className="f">Next action
+            <label className="f">Next action <span className="note">(shows on your list and in the daily email)</span>
               <input type="text" id="p-next" value={p.nextAction} onChange={setField("nextAction")} placeholder="e.g. Ask for an intro to the VP People" />
             </label>
             <label className="f">Follow-up date
@@ -418,7 +429,13 @@ export default function ProspectProfileView() {
             </label>
           </section>
 
-          <section className="panel">
+          <section className="panel" id="fit">
+            <h2>Fit rating</h2>
+            <FitCriteria prospect={p} onSet={setFit} />
+            <HowRate />
+          </section>
+
+          <section className="panel" id="contacts">
             <div className="panel-head">
               <h2>Contacts</h2>
               <span className="note">{p.contacts.some((c) => c.authority === "Decision-maker") ? "Decision-maker identified" : "No decision-maker yet"}</span>

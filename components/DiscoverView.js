@@ -244,6 +244,27 @@ export default function DiscoverView() {
       <section>
         <p className="eyebrow">Discover</p>
         <h1>Find organizations with a career alignment problem</h1>
+        <p className="lede muted" style={{ marginTop: 10, maxWidth: "66ch" }}>
+          A <b>career alignment problem</b> is when people end up in jobs or programs that don&apos;t suit them, and the organization
+          pays for it: staff quit early, students switch programs or drop out, workers need retraining when jobs change, or
+          roles stay hard to fill. Organizations with one of these problems are the ones most likely to need a career-exploration tool.
+        </p>
+        <details className="explain">
+          <summary>The four signs we look for, and how to use this page</summary>
+          <div className="explain-body">
+            <dl className="signs">
+              <div><dt>{SIGNALS.retention}</dt><dd>People leave in their first year because the work wasn&apos;t what they expected.</dd></div>
+              <div><dt>{SIGNALS.reskilling}</dt><dd>Jobs are changing (automation, new services), so staff need a path into different work.</dd></div>
+              <div><dt>{SIGNALS.transitions}</dt><dd>Adults are changing careers: layoffs, restructuring, or going back to school.</dd></div>
+              <div><dt>{SIGNALS.pipeline}</dt><dd>Roles are hard to fill, so the organization needs to steer people toward them.</dd></div>
+            </dl>
+            <ol className="howto">
+              <li><b>Browse.</b> Filter by fit or by sign. Best fits are listed first.</li>
+              <li><b>Check.</b> Open <i>Why is this a prospect?</i> to see the evidence and what&apos;s still unknown.</li>
+              <li><b>Save.</b> Save the promising ones. They go to Prospects, which walks you through the next steps.</li>
+            </ol>
+          </div>
+        </details>
       </section>
 
       <div className="discover">
