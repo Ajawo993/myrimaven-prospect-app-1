@@ -191,7 +191,7 @@ const SECTORS = {
     evidence: ["Advertises \"the right fit, the first time\" as a service promise.", "Places candidates in many different industries."],
     unknowns: ["Would they pay for a fit tool, or expect candidates to use it free?", "Do they use personality in matching at all?"],
     roles: ["Director of Operations", "Recruitment Manager"],
-    concerns: ["A recruiter the client spoke with didn't use personality types in their process.", "They may want a screening score, which the client doesn't offer."],
+    concerns: ["Recruiters at similar agencies often don't use personality types in their process.", "They may want a screening score, which you don't offer."],
     sources: ["Website (sample)"],
   },
   k12: {
@@ -200,16 +200,16 @@ const SECTORS = {
     evidence: ["Career education is required for graduation."],
     unknowns: ["Would the district buy centrally, or does each school decide?"],
     roles: ["Career Education Coordinator", "Assistant Superintendent"],
-    concerns: ["About 30 cold emails to K–12 schools got no replies.", "The client is focused on adults."],
+    concerns: ["Schools serve children, and your program is built for adults.", "Your current focus is adults."],
     sources: ["Curriculum page (sample)"],
   },
   coaching: {
     label: "Career coaching",
     problems: [["Career transitions", "Clients are mid-career adults exploring new paths."]],
     evidence: ["Offers one-on-one career transition packages."],
-    unknowns: ["Would coaches see the sandbox as a tool or as a competitor?"],
+    unknowns: ["Would coaches see your program as a resource or as a competitor?"],
     roles: ["Founder"],
-    concerns: ["Career coaches aren't a current target; the client expects the approach clashes with their methods, but this is untested."],
+    concerns: ["Career coaches aren't a current target; you expect the approach clashes with their methods, but this is untested."],
     sources: ["Website (sample)"],
   },
 };
@@ -271,7 +271,7 @@ function buildOrganization([key, name, sectorKey, people, size, region, roles, s
   const problems = s.problems.filter(([t]) => signals.some((sig) => SIGNAL_LABEL[sig] === t));
   const chosenProblems = (problems.length ? problems : s.problems.slice(0, 1)).map(([title, detail]) => ({ title, detail }));
   const evidence = sample(s.evidence, Math.min(s.evidence.length, int(2, 3))).map((text, i) => ({ text, source: s.sources[i % s.sources.length] }));
-  if (roles > 0) evidence.unshift({ text: `About ${roles} open roles posted in the last two months.`, source: "Job postings (sample)" });
+  if (roles > 0) evidence.unshift({ text: roles === 1 ? "1 open role posted in the last two months." : `About ${roles} open roles posted in the last two months.`, source: "Job postings (sample)" });
   return {
     key, name, sector: s.label, size, region, signals, fit,
     hiring: roles > 0 ? `~${roles} open roles (sample)` : sectorKey === "k12" || sectorKey === "coaching" ? "Not checked" : "Few postings",
@@ -329,7 +329,7 @@ const NOT_FIT_REASON = {
 const REASON_FIT = { "Only uses in-house tools": "vendors", "Bureaucracy, budget or long decision timeline": "buying", "Wrong audience (not adults)": "adults" };
 const LEARNED = {
   "Interested": [
-    (o, c) => `${c.role.split(",")[0]} confirmed turnover is a top concern and wants to see how the sandbox works.`,
+    (o, c) => `${c.role.split(",")[0]} confirmed turnover is a top concern and wants to see how your program works.`,
     () => "Interested in a small pilot with one team before committing budget.",
     () => "Asked how other organizations measure results; wants something to show leadership.",
     () => "Budget for next year is set in the spring, so timing matters.",
@@ -348,7 +348,7 @@ const LEARNED = {
     "Bureaucracy, budget or long decision timeline": () => "Any new tool needs a procurement review that can take most of a year.",
     "Only uses in-house tools": () => "They build their own training tools and don't buy from outside vendors.",
     "Doesn't use personality types in their process": () => "They match people on skills and availability only, not personality.",
-    "Wrong audience (not adults)": () => "Their students are teenagers; the client's tool is built for adults.",
+    "Wrong audience (not adults)": () => "Their students are teenagers; your program is built for adults.",
     "Timing": () => "Interested in principle, but no budget or time until next fiscal year.",
     "Doesn't see career exploration as relevant": () => "Turnover is low and people already have clear paths, so there's no problem to solve.",
   },
@@ -443,7 +443,7 @@ function buildProspect(org, status, idx) {
       fitNote: notFitNote,
       nextAction: pick(NEXT_ACTION[status]),
       followUpOffset: followUp,
-      notes: chance(0.3) ? pick(["The client has a former colleague here.", "Came up at a networking event.", "Large adult workforce; worth a closer look.", "Check again after their budget cycle."]) : "",
+      notes: chance(0.3) ? pick(["You have a former colleague here.", "Came up at a networking event.", "Large adult workforce; worth a closer look.", "Check again after their budget cycle."]) : "",
     },
   };
 }
