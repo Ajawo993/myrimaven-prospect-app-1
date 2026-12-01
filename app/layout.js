@@ -3,6 +3,7 @@ import AuthProvider, { AuthGate } from "@/components/AuthProvider";
 import ProspectsProvider from "@/components/ProspectsProvider";
 import Header from "@/components/Header";
 import Welcome from "@/components/Welcome";
+import TourProvider from "@/components/Tour";
 
 const THEME_SCRIPT = `try{var t=localStorage.getItem("myrimaven-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
@@ -35,10 +36,12 @@ export default function RootLayout({ children }) {
       <body>
         <AuthProvider>
           <ProspectsProvider>
+            <TourProvider>
             <Header />
             <main>
               <AuthGate><Welcome />{children}</AuthGate>
             </main>
+          </TourProvider>
           </ProspectsProvider>
         </AuthProvider>
       </body>

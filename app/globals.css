@@ -372,7 +372,6 @@ details.addorg[open] > summary{margin-bottom:4px}
 .stage .num, .guide-steps .num{display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--sunk); color:var(--ink); font-size:.75rem; font-weight:600; flex:0 0 auto}
 .stage[aria-pressed="true"] .num{background:var(--accent); color:var(--accent-ink)}
 .stage-what{font-size:.82rem; color:var(--muted); line-height:1.35}
-.stage-status{font-size:.7rem; color:var(--muted); font-family:var(--f-mono)}
 .c-next .hint{color:var(--warn); font-style:normal}
 
 /* Workflow: guide at the top of a prospect */
@@ -394,7 +393,7 @@ details.addorg[open] > summary{margin-bottom:4px}
 .todo li.decide .box{border-style:dashed; color:var(--accent)}
 .linkish{background:none; border:0; padding:0; font:inherit; color:var(--ink); text-align:left; cursor:pointer}
 .linkish:hover{color:var(--accent); text-decoration:underline}
-.profile .panel[id], #why, #outreach{scroll-margin-top:80px}
+.profile .panel[id]{scroll-margin-top:110px}
 .panel.flash{box-shadow:0 0 0 3px var(--accent-soft), 0 0 0 1px var(--accent); transition:box-shadow .3s}
 .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 
@@ -412,3 +411,34 @@ details.addorg[open] > summary{margin-bottom:4px}
   .stage:nth-child(2)::after{display:none}
   .signs{grid-template-columns:1fr}
 }
+
+/* Clearer purpose: business line, sample vs real, AI tools as the secondary path */
+.bizline{margin-top:10px; font-size:.92rem; max-width:66ch; padding:8px 12px; border-left:3px solid var(--accent); background:var(--surface); border-radius:0 6px 6px 0}
+.tag.sample{background:var(--grey-soft); color:var(--muted)}
+.srcnote{font-size:.85rem; color:var(--muted); margin:0; display:flex; flex-wrap:wrap; gap:4px; align-items:center}
+.aside-intro{font-size:.88rem; color:var(--muted); margin:0 0 4px}
+.welcome h3{font-size:1rem}
+
+/* Numbered top tabs: the order of the workflow */
+.tab-num{display:inline-grid; place-items:center; width:17px; height:17px; border-radius:50%; background:var(--sunk); color:var(--muted); font-size:.68rem; font-weight:600; margin-right:6px; vertical-align:1px}
+.tab[aria-current="page"] .tab-num{background:var(--accent); color:var(--accent-ink)}
+
+/* Prospect page: jump links */
+.jump{display:flex; flex-wrap:wrap; gap:6px; align-items:center; position:sticky; top:58px; z-index:5; background:var(--bg); padding:6px 0}
+.jump .chip{text-decoration:none}
+html{scroll-behavior:smooth}
+
+/* Quick tour */
+.tour-offer{position:fixed; right:18px; bottom:18px; z-index:60; max-width:320px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:14px 16px; box-shadow:0 10px 30px rgba(0,0,0,.18); display:flex; flex-direction:column; gap:6px; font-size:.9rem}
+.tour{position:fixed; inset:0; z-index:100; pointer-events:none}
+.tour-dim{position:fixed; inset:0; background:rgba(10,16,20,.55); pointer-events:auto}
+.tour-spot{position:fixed; border-radius:10px; box-shadow:0 0 0 9999px rgba(10,16,20,.55); outline:2px solid var(--accent); transition:all .25s ease; pointer-events:none}
+.tour-card{position:fixed; pointer-events:auto; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:var(--r); padding:16px 18px; box-shadow:0 14px 40px rgba(0,0,0,.25); display:flex; flex-direction:column; gap:8px; max-width:360px; outline:none}
+.tour-card.center{top:50%; left:50%; transform:translate(-50%,-50%); width:min(420px, calc(100vw - 24px)); max-width:none}
+.tour-card h3{margin:0; font-size:1.05rem}
+.tour-card p{margin:0; font-size:.9rem; line-height:1.45}
+.tour-count{font-size:.72rem; color:var(--muted)}
+.tour-actions{display:flex; gap:6px; align-items:center; margin-top:4px}
+@media (prefers-reduced-motion:reduce){.tour-spot{transition:none} html{scroll-behavior:auto}}
+@media (max-width:560px){.tab-num{display:none}}
+@media (max-width:760px){.jump{position:static}}
