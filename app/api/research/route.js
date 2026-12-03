@@ -5,7 +5,7 @@
 import { requireUser, useQuota, readJson, errorResponse, runResearch } from "@/lib/server";
 
 /* several model calls and searches: let Vercel wait up to a minute */
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 export async function POST(request) {
   try {

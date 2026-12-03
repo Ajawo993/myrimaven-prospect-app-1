@@ -356,7 +356,7 @@ export default function DiscoverView() {
               <button className="btn primary" onClick={runFind} disabled={found.busy || !form.sq.trim()}>Search the web</button>
             </div>
             {found.busy ? (
-              <p className="status-line"><span className="dots">Searching the web, step by step. Up to a minute</span><button className="btn ghost small" onClick={() => sugCtl.current && sugCtl.current.abort()}>Stop</button></p>
+              <p className="status-line"><span className="dots">Searching the web, step by step. Up to two minutes</span><button className="btn ghost small" onClick={() => sugCtl.current && sugCtl.current.abort()}>Stop</button></p>
             ) : null}
             {found.err ? <p className="status-line err">{found.err}</p> : null}
             {found.note && !found.busy ? <p className="note">{found.note}</p> : null}
@@ -426,7 +426,7 @@ export default function DiscoverView() {
                     )}
                     {ana.busy && ana.from === i ? (
                       <p className="status-line">
-                        <span>This can take up to a minute.</span>
+                        <span>This can take up to two minutes.</span>
                         <button className="btn ghost small" onClick={() => anaCtl.current && anaCtl.current.abort()}>Stop</button>
                       </p>
                     ) : null}
@@ -464,7 +464,7 @@ export default function DiscoverView() {
             {ana.busy && ana.from == null ? (
               <p className="status-line">
                 <span className="dots">{ana.step || "Thinking"}</span>
-                <span>This can take up to a minute.</span>
+                <span>This can take up to two minutes.</span>
                 <button className="btn ghost small" onClick={() => anaCtl.current && anaCtl.current.abort()}>Stop</button>
               </p>
             ) : null}

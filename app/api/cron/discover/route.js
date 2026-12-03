@@ -7,7 +7,7 @@ import { errorResponse, HttpError } from "@/lib/server";
 import { adminDb } from "@/lib/updates";
 import { runDiscovery, lastGoodRun, isDue } from "@/lib/discovery";
 
-export const maxDuration = 60;
+export const maxDuration = 180;
 export const dynamic = "force-dynamic";
 
 export async function GET(request) {

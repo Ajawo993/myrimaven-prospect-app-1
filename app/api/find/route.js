@@ -4,8 +4,8 @@
 
 import { requireUser, useQuota, readJson, errorResponse, runFinder } from "@/lib/server";
 
-/* several searches plus job checks: let Vercel wait up to a minute */
-export const maxDuration = 60;
+/* several web searches plus job checks: let Vercel wait up to two minutes (the agent stops itself at about 1:45) */
+export const maxDuration = 120;
 
 export async function POST(request) {
   try {

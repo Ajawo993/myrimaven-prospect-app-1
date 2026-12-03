@@ -317,14 +317,14 @@ export default function ProspectProfileView() {
               </p>
             ) : null}
             {research.busy ? (
-              <p className="status-line">Searching the web and job postings, step by step. This can take up to a minute. <button className="btn ghost small" onClick={() => research.ctl && research.ctl.abort()}>Stop</button></p>
+              <p className="status-line">Searching the web and job postings, step by step. This can take up to two minutes. <button className="btn ghost small" onClick={() => research.ctl && research.ctl.abort()}>Stop</button></p>
             ) : null}
             {research.err ? <p className="status-line err">{research.err}</p> : null}
             {research.result ? (
               <ResearchResults r={research.result} fit={p.fit} onAdd={applyResearch} onDiscard={() => setResearch({ busy: false, err: "", ctl: null, result: null })} />
             ) : null}
             {rerun.busy ? (
-              <p className="status-line">This can take up to a minute. <button className="btn ghost small" onClick={() => rerun.ctl && rerun.ctl.abort()}>Stop</button></p>
+              <p className="status-line">This can take up to two minutes. <button className="btn ghost small" onClick={() => rerun.ctl && rerun.ctl.abort()}>Stop</button></p>
             ) : null}
             {rerun.err ? <p className="status-line err">{rerun.err}</p> : null}
             {p.summary ? <p>{p.summary}</p> : null}
