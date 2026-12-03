@@ -254,33 +254,18 @@ export default function DiscoverView() {
       <section>
         <p className="eyebrow">Discover</p>
         <h1>Find organizations with a career alignment problem</h1>
-        <p className="lede muted" style={{ marginTop: 10, maxWidth: "66ch" }}>
-          A <b>career alignment problem</b> is when people end up in jobs or programs that don&apos;t suit them, and the organization
-          pays for it: staff quit early, students switch programs or drop out, workers need retraining when jobs change, or
-          roles stay hard to fill. Organizations with one of these problems are the ones most likely to need a career-exploration program.
-        </p>
-        <p className="bizline">
-          {business ? (
-            <>You&apos;re finding customers for <b>{business.name}</b>: {business.offer.charAt(0).toLowerCase() + business.offer.slice(1).replace(/\.$/, "")}, for {business.audience.charAt(0).toLowerCase() + business.audience.slice(1).replace(/\.$/, "")}. <Link href="/settings">Edit</Link></>
-          ) : (
-            <>Tell the app about your business in <Link href="/settings">Settings</Link> so it can explain why each organization might need you.</>
-          )}
+        <p className="lede muted" style={{ marginTop: 8, maxWidth: "62ch" }}>
+          Organizations whose people end up in the wrong jobs or programs, and pay for it in turnover, dropouts or retraining.
+          {business ? <> These are the ones most likely to need <b>{business.name}</b>. <Link href="/settings" className="quiet">Edit business</Link></> : <> <Link href="/settings">Add your business</Link> to see why each one might need you.</>}
         </p>
         <details className="explain">
-          <summary>The four signals we look for, and how to use this page</summary>
-          <div className="explain-body">
-            <dl className="signs">
-              <div><dt>{SIGNALS.retention}</dt><dd>People leave in their first year because the work wasn&apos;t what they expected.</dd></div>
-              <div><dt>{SIGNALS.reskilling}</dt><dd>Jobs are changing (automation, new services), so staff need a path into different work.</dd></div>
-              <div><dt>{SIGNALS.transitions}</dt><dd>Adults are changing careers: layoffs, restructuring, or going back to school.</dd></div>
-              <div><dt>{SIGNALS.pipeline}</dt><dd>Roles are hard to fill, so the organization needs to steer people toward them.</dd></div>
-            </dl>
-            <ol className="howto">
-              <li><b>Browse.</b> Filter by fit or by signal. Best fits are listed first.</li>
-              <li><b>Check.</b> Click <i>View details</i> to see the evidence, the fit rating and what&apos;s still unknown.</li>
-              <li><b>Save.</b> Save the promising ones. They go to Prospects, which walks you through the next steps.</li>
-            </ol>
-          </div>
+          <summary>What are the four signals?</summary>
+          <dl className="signs explain-body">
+            <div><dt>{SIGNALS.retention}</dt><dd>People leave in their first year because the work wasn&apos;t what they expected.</dd></div>
+            <div><dt>{SIGNALS.reskilling}</dt><dd>Jobs are changing, so staff need a path into different work.</dd></div>
+            <div><dt>{SIGNALS.transitions}</dt><dd>Adults are changing careers after layoffs or restructuring, or going back to school.</dd></div>
+            <div><dt>{SIGNALS.pipeline}</dt><dd>Roles are hard to fill, so the organization needs to steer people toward them.</dd></div>
+          </dl>
         </details>
       </section>
 
@@ -316,28 +301,25 @@ export default function DiscoverView() {
               </select>
             </label>
           </div>
-          <p className="srcnote">
-            <span className="tag sample">Sample</span> organizations are fictional, for practice.{" "}
-            {realCount ? <><span className="tag real">Real</span> ones were found on the web by the app&apos;s weekly search, with links to the evidence.</> : "Real organizations are added each week by the app's web search."}
-            {discovery ? (discovery.status === "ok"
-              ? ` Last search ${fmtDay(discovery.ran_at)}: ${discovery.added} added.`
-              : ` The last weekly search (${fmtDay(discovery.ran_at)}) didn't finish; it tries again the next day.`) : ""}
-          </p>
           <div className="resultline">
-            <span className="note">{cards.length} organization{cards.length === 1 ? "" : "s"}, best fit first</span>
+            <span className="note">
+              {cards.length} organization{cards.length === 1 ? "" : "s"}, best fit first ·{" "}
+              <span className="tag sample">Sample</span> fictional · <span className="tag real">Real</span>{" "}
+              <span title={discovery ? (discovery.status === "ok" ? `Last weekly search ${fmtDay(discovery.ran_at)}: ${discovery.added} added` : `The last weekly search (${fmtDay(discovery.ran_at)}) didn't finish; it tries again the next day`) : "Added each week by the app's web search"}>found on the web</span>
+            </span>
             <HowRate />
           </div>
 
           <div className="cards">
             {cards.length ? cards.map(({ c, f }, idx) => (
               <article key={c.key} className="org" data-tour={idx === 0 ? "card" : undefined}>
-                <div>
+                <header className="org-head">
                   <div className="org-top">
                     <h3>{c.name}</h3>
                     {findSaved(c) ? <span className="saved">Saved</span> : isNew(c) ? <span className="tag new">New</span> : null}
                   </div>
                   <p className="sub">{[c.sector, c.region].filter(Boolean).join(" · ")}</p>
-                </div>
+                </header>
                 <div className="fitline">
                   <FitPill f={f} />
                   <span title="How many of the eight fit questions are a yes">{f.yes.length} of {CRIT.length} fit questions met</span>
@@ -348,7 +330,7 @@ export default function DiscoverView() {
                 <div className="foot">
                   <button className="btn small" onClick={() => openPreview({ org: c, analysis: c.analysis, by: c.agent ? "agent" : "sample" })}>View details</button>
                   {findSaved(c)
-                    ? <Link className="btn small ghost" href={`/prospects/${findSaved(c).id}`}>Open prospect →</Link>
+                    ? <Link className="btn small" href={`/prospects/${findSaved(c).id}`}>Open prospect →</Link>
                     : <button className="btn small primary" onClick={() => quickSave(c)} title="Add it to your Prospects without leaving this page">Save</button>}
                 </div>
               </article>
@@ -357,12 +339,12 @@ export default function DiscoverView() {
         </div>
 
         <aside className="ai" data-tour="ai">
-          <p className="aside-intro"><b>Not finding the right one?</b> Most people just browse the list. Use these to search for more or add one you already know.</p>
+          <p className="aside-intro">Not finding the right one?</p>
           {aiOn && server.web ? (
           <div className="panel">
             <div>
               <h2>Search the web with AI</h2>
-              <p className="note">Describe who you&apos;re looking for. An AI agent searches the web for real organizations, and each one links to the page it was found on. It skips ones you&apos;ve already saved.</p>
+              <p className="note">Describe who you&apos;re looking for. Every result links to where it was found.</p>
             </div>
             <label className="f">Looking for
               <textarea id="sq" rows={3} value={form.sq} onChange={setField("sq")} placeholder="e.g. Large employers with high turnover in frontline roles" />
@@ -387,7 +369,7 @@ export default function DiscoverView() {
                       <span className="found-tag">Found on the web</span>
                       <b>{c.name}</b>
                       <span className="note">{[c.sector, c.region].filter(Boolean).join(" · ")}{c.website ? <> · <a href={c.website} target="_blank" rel="noopener noreferrer">website</a></> : null}</span>
-                      <div className="fitline"><FitPill f={f} /><span>{f.yes.length} of {CRIT.length} criteria</span></div>
+                      <div className="fitline"><FitPill f={f} /><span>{f.yes.length} of {CRIT.length} fit questions met</span></div>
                       <span>{c.summary}</span>
                       <ul className="list found-ev">
                         {c.analysis.evidence.slice(0, 2).map((e, k) => <li key={k} className="ev"><div className="txt">{e.text}<Source source={e.source} /></div></li>)}
@@ -404,7 +386,7 @@ export default function DiscoverView() {
           <div className="panel">
             <div>
               <h2>Get AI suggestions</h2>
-              <p className="note">Describe who you&apos;re looking for. Suggestions are unverified until you check them.{server.jobs ? " Each named organization shows its live job-posting count." : ""}</p>
+              <p className="note">Describe who you&apos;re looking for. Check each suggestion before you rely on it.</p>
             </div>
             <label className="f">Looking for
               <textarea id="sq" rows={3} value={form.sq} onChange={setField("sq")} placeholder="e.g. Large employers with high turnover in frontline roles" />
@@ -456,12 +438,10 @@ export default function DiscoverView() {
           </div>
           ) : null}
 
-          <details className="panel addorg" open={aiOn || undefined}>
+          <details className="panel addorg">
             <summary>
               <h2>{aiOn ? "Check an organization you know" : "Add an organization you know"}</h2>
-              <p className="note">{aiOn
-                ? <>Get its fit rating, why it might need {bizName(business)}, the evidence, and what&apos;s still unknown.{server.jobs ? " Recent job postings are pulled in first." : ""}</>
-                : "Found one that isn't in the list? Save it as a prospect and fill in the fit yourself."}</p>
+              <p className="note">{aiOn ? <>See its fit rating and why it might need {bizName(business)}.</> : "Save one that isn't in the list."}</p>
             </summary>
             <label className="f">Organization name
               <input type="text" id="an" value={form.an} onChange={setField("an")} placeholder="e.g. Example Organization" />
