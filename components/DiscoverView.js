@@ -253,9 +253,9 @@ export default function DiscoverView() {
     <>
       <section>
         <p className="eyebrow">Discover</p>
-        <h1>Find organizations with a career alignment problem</h1>
+        <h1>Find organizations with a workforce concern</h1>
         <p className="lede muted" style={{ marginTop: 8, maxWidth: "62ch" }}>
-          Organizations whose people end up in the wrong jobs or programs, and pay for it in turnover, dropouts or retraining.
+          Organizations showing signs like high turnover, staff needing to retrain, or roles that are hard to fill.
           {business ? <> These are the ones most likely to need <b>{business.name}</b>. <Link href="/settings" className="quiet">Edit business</Link></> : <> <Link href="/settings">Add your business</Link> to see why each one might need you.</>}
         </p>
         <details className="explain">

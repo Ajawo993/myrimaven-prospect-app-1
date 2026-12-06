@@ -12,7 +12,7 @@ import ThemeToggle from "./ThemeToggle";
 import { useTour } from "./Tour";
 
 const TABS = [
-  ["discover", "Discover", "Find organizations with a career alignment problem"],
+  ["discover", "Discover", "Find organizations with a workforce concern"],
   ["prospects", "Prospects", "Work through the ones you saved"],
   ["learnings", "Learnings", "What your outreach is teaching you"],
 ];

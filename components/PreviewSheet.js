@@ -52,11 +52,11 @@ export default function PreviewSheet({ preview, savedId, onSave, onClose, onLeav
           </div>
         ) : null}
         {org.outside ? (
-          <p className="flag">Outside your current focus: {(org.sector || "").startsWith("K") ? "it serves children, and the app is set up for programs that serve adults." : "career coaches offer similar services, so they're more likely competitors than customers."}</p>
+          <p className="flag">Outside your current focus: {(org.sector || "").startsWith("K") ? "it serves children, and your current focus is organizations that serve adults." : "career coaches offer similar services, so they're more likely competitors than customers."}</p>
         ) : null}
         <div>
           <h4 style={{ marginBottom: 4 }}>How well it fits</h4>
-          <p className="note" style={{ marginBottom: 8 }}>Eight questions that describe an organization likely to buy a career-exploration program. ✓ yes, ✕ no, ? not known yet.</p>
+          <p className="note" style={{ marginBottom: 8 }}>Eight questions that describe an organization likely to buy your solution. ✓ yes, ✕ no, ? not known yet.</p>
           <FitCriteria prospect={pseudo} />
         </div>
         <AnalysisBlock analysis={analysis} by={by} />

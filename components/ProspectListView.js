@@ -184,7 +184,7 @@ export default function ProspectListView() {
       </div>
 
       <div className="plist">
-        <div className="prow hdr"><span>Organization</span><span>Fit</span><span>Status</span><span>Main problem</span><span>Next step</span><span>Follow-up</span></div>
+        <div className="prow hdr"><span>Organization</span><span>Fit</span><span>Status</span><span>Main concern</span><span>Next step</span><span>Follow-up</span></div>
         {rows.length ? rows.map((p) => {
           const f = fitOf(p);
           return (

@@ -483,7 +483,7 @@ export default function ProspectProfileView() {
                 </div>
               </div>
             )) : (
-              <p className="note">Who owns this problem or its budget? {p.analysis.roles.length ? `Suggested roles: ${p.analysis.roles.join(", ")}.` : ""}</p>
+              <p className="note">Who owns this area or its budget? {p.analysis.roles.length ? `Suggested roles: ${p.analysis.roles.join(", ")}.` : ""}</p>
             )}
             <details className="form" open={!p.contacts.length}>
               <summary>Add a contact</summary>

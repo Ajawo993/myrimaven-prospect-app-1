@@ -9,7 +9,7 @@ import { fitOf } from "@/lib/fit";
 import { todayISO } from "@/lib/format";
 
 export const STAGES = [
-  { status: "Needs Validation", n: 1, label: "Needs Validation", what: "Check the problem is real and it fits." },
+  { status: "Needs Validation", n: 1, label: "Needs Validation", what: "Check the concern is real and it fits." },
   { status: "Potential Fit", n: 2, label: "Potential Fit", what: "Looks good. Find who to talk to." },
   { status: "Contacted", n: 3, label: "Contacted", what: "You've reached out. Log every reply." },
   { status: "Follow-Up", n: 4, label: "Follow-Up", what: "They're talking. Keep a next step and date." },
@@ -27,12 +27,12 @@ export function checklist(p) {
     case "Needs Validation":
       return [
         { done: p.analysis.evidence.some((e) => e.checked), text: "Tick the evidence you've confirmed is true", short: "Confirm the evidence", to: "why" },
-        { done: dealAnswered, text: "Answer the three must-have fit questions: serves adults, has the problem, open to outside tools", short: "Answer the fit questions", to: "fit" },
+        { done: dealAnswered, text: "Answer the three must-have fit questions: serves adults, evidence of a concern, open to outside tools", short: "Answer the fit questions", to: "fit" },
         { done: false, decide: true, text: "Decide: worth pursuing → Potential Fit. Fails a must-have → Not a Fit.", short: "Decide if it's worth pursuing", to: "next" },
       ];
     case "Potential Fit":
       return [
-        { done: p.contacts.length > 0, text: "Add a contact who owns the problem or its budget", short: "Add a contact", to: "contacts" },
+        { done: p.contacts.length > 0, text: "Add a contact who owns this area or its budget", short: "Add a contact", to: "contacts" },
         { done: hasPlan, text: "Write your first move and pick a date for it", short: "Plan your first message", to: "next" },
         { done: p.outreach.length > 0, text: "When you reach out, log it under Outreach. The status moves to Contacted by itself.", short: "Reach out and log it", to: "outreach" },
       ];

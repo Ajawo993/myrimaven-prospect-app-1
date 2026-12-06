@@ -39,7 +39,7 @@ export default function AnalysisBlock({ analysis: a, by, onToggleEvidence, onTog
       {a.summary ? <p>{a.summary}</p> : null}
 
       <div>
-        <h4>Potential problems</h4>
+        <h4>Possible concerns</h4>
         {(a.problems || []).length ? (
           <ul className="list problems">
             {a.problems.map((x, i) => <li key={i}><b>{x.title}</b><span>{x.detail}</span></li>)}
@@ -96,7 +96,7 @@ export default function AnalysisBlock({ analysis: a, by, onToggleEvidence, onTog
 
       {(a.roles || []).length ? (
         <div>
-          <h4>Who might own the problem</h4>
+          <h4>Who might own this</h4>
           <div className="tags" style={{ marginTop: 6 }}>{a.roles.map((r, i) => <span key={i} className="tag">{r}</span>)}</div>
         </div>
       ) : null}

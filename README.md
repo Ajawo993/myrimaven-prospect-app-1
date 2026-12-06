@@ -1,6 +1,6 @@
 # Prospect Desk
 
-Prospect Desk is a sales workspace for a business that sells a career-exploration program to employers, colleges and non-profits. It finds organizations whose people end up in the wrong jobs or programs, helps the user check whether each one is worth contacting, and tracks every conversation from first contact to follow-up.
+Prospect Desk is a sales workspace for a business that sells workforce solutions or services to organizations (it was built for a career-exploration startup). It finds organizations showing workforce concerns such as high turnover or retraining needs, helps the user check whether each one is worth contacting, and tracks every conversation from first contact to follow-up.
 
 This README is for the developer who takes over: how to run it, configure it, deploy it, and where the logic lives.
 

@@ -52,8 +52,8 @@ export default function Welcome() {
         <p className="eyebrow">Welcome to Prospect Desk</p>
         <h2 id="welcome-title">Find the organizations most likely to buy from you</h2>
         <p className="note" style={{ maxWidth: "70ch" }}>
-          Prospect Desk is for a business that sells a career-exploration program to organizations. It helps you
-          <b> find</b> organizations whose people are in the wrong jobs or programs, <b>check</b> whether each one is a real fit,
+          Prospect Desk is for a business that sells workforce solutions or services to organizations. It helps you
+          <b> find</b> organizations showing workforce concerns, <b>check</b> whether each one is a real fit,
           <b> track</b> your outreach, and <b>learn</b> from every reply, including the noes.
         </p>
       </div>

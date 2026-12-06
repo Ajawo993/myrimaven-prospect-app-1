@@ -195,14 +195,14 @@ export default function LoginView() {
     <div className="auth-wrap">
       <section className="auth-intro">
         <p className="eyebrow">Prospect Desk</p>
-        <h1>Find the organizations most likely to buy your career-exploration program</h1>
+        <h1>Find the organizations most likely to buy your workforce solutions</h1>
         <p className="lede">
-          Prospect Desk is a sales workspace for businesses that sell career exploration to employers, colleges and non-profits.
-          It finds organizations whose people are ending up in the wrong jobs or programs, helps you check whether each one is
+          Prospect Desk is for a business that sells workforce solutions or services to organizations.
+          It finds organizations showing workforce concerns, helps you check whether each one is
           worth contacting, and keeps track of every conversation.
         </p>
         <ol className="steps">
-          <li><b>Find</b> organizations with signs of the problem, like high staff turnover or workers needing to retrain</li>
+          <li><b>Find</b> organizations showing signs like high staff turnover or workers needing to retrain</li>
           <li><b>Check</b> the evidence and find the person to talk to</li>
           <li><b>Reach out and learn</b> from every reply, even a no</li>
         </ol>

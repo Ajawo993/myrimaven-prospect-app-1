@@ -17,9 +17,9 @@ export const useTour = () => useContext(TourContext);
 
 function stepsFor({ firstProspect, business }) {
   const steps = [
-    { title: "A one-minute tour", body: `Prospect Desk helps ${bizName(business)} find organizations likely to buy a career-exploration program, check whether they fit, and keep track of every conversation. This tour shows you where everything is. Press Esc to leave at any time.` },
+    { title: "A one-minute tour", body: `Prospect Desk helps ${bizName(business)} find possible customers for workforce solutions and services, check whether they fit, and keep track of every conversation. This tour shows you where everything is. Press Esc to leave at any time.` },
     { path: "/discover", target: "tabs", title: "Three pages, in order", body: "The whole workflow runs left to right: Discover organizations, work on your Prospects, and see what you're learning. The numbers show the order." },
-    { path: "/discover", target: "filters", title: "1 · Discover: browse organizations", body: "Every organization here shows signs of a career alignment problem, like high turnover or staff needing to retrain. Best fits come first. Use the filters to narrow the list." },
+    { path: "/discover", target: "filters", title: "1 · Discover: browse organizations", body: "Every organization here shows signs like high turnover or staff needing to retrain. Best fits come first. Use the filters to narrow the list." },
     { path: "/discover", target: "card", title: "Each card is one organization", body: "The fit rating says how many of eight questions are a yes. Sample means fictional, for practice; Real means it was found on the web. Click View details to see the evidence, or Save to add it to your Prospects in one click." },
     { path: "/discover", target: "ai", title: "Can't find the right kind?", body: "Optional: search the web with AI for more organizations, or check one you already know. Most of the time, browsing the list is enough." },
     { path: "/prospects", target: "stages", title: "2 · Prospects: four stages", body: "Everything you save lands here and moves left to right: Needs Validation → Potential Fit → Contacted → Follow-Up. Click a stage to see only those prospects." },

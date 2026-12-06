@@ -9,7 +9,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "./AuthProvider";
 
 const LOCAL_KEY = "prospect-desk-business";
-export const DEFAULT_OFFER = "A career-exploration program that helps adults find work that suits them";
+export const DEFAULT_OFFER = ""; // left blank on purpose: people describe their own solution
 export const DEFAULT_AUDIENCE = "Employers, colleges and non-profits";
 
 function clean(b) {
@@ -83,10 +83,10 @@ export function BusinessForm({ business, onSaved, submitLabel = "Save", compact 
           <input type="text" name="audience" id="b-audience" maxLength={160} defaultValue={business ? business.audience : DEFAULT_AUDIENCE} />
         </label>
       </div>
-      <label className="f">What you sell
-        <input type="text" name="offer" id="b-offer" maxLength={200} defaultValue={business ? business.offer : DEFAULT_OFFER} />
+      <label className="f">What you sell (optional)
+        <input type="text" name="offer" id="b-offer" maxLength={200} defaultValue={business ? business.offer : DEFAULT_OFFER} placeholder="e.g. career exploration programs, leadership training, HR consulting" />
       </label>
-      <p className="note">Prospect Desk is built for businesses that sell career-exploration programs, so the fit questions and signals are set up for that. Your name and wording are used in explanations across the app.</p>
+      <p className="note">Your business name is used in explanations across the app. &quot;What you sell&quot; is optional.</p>
       {err ? <p className="status-line err">{err}</p> : null}
       <div><button className="btn primary" disabled={busy}>{busy ? <span className="dots">Saving</span> : submitLabel}</button></div>
     </form>
