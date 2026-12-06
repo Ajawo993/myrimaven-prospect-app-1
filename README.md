@@ -1,210 +1,198 @@
 # Prospect Desk
 
-A prospect discovery and qualification tool for companies selling career and workforce tools to organizations, built with **Next.js** (App Router) and deployed on **Vercel**.
+Prospect Desk is a sales workspace for a business that sells a career-exploration program to employers, colleges and non-profits. It finds organizations whose people end up in the wrong jobs or programs, helps the user check whether each one is worth contacting, and tracks every conversation from first contact to follow-up.
 
-It started as a class project for an early-stage career exploration company ("the client") that has not yet identified a paying organizational customer or a clear ideal customer profile. This tool helps the client find organizations that may have a career alignment problem, see how well each fits her criteria and why, identify the right contact, and learn from outreach. It is intentionally not a full CRM or sales platform.
+This README is for the developer who takes over: how to run it, configure it, deploy it, and where the logic lives.
 
-## Routes
+> Built for one client (a career-exploration startup) and kept brand-neutral, so any business in that space can use it. Product documentation for the business side is separate; this file is technical.
 
-| Route | Screen | Workflow it serves |
+---
+
+## 1. Stack and how the parts fit
+
+| Part | What it is | What it does here |
 |---|---|---|
-| `/discover` | Organizations sorted by fit, filters, AI suggest and analyze | Workflow 1: Find and investigate a prospect |
-| `/prospects` | Prospect list sorted by fit, follow-ups, status filter, CSV export | Follow-up actions, prospect status |
-| `/prospects/[id]` | Profile: fit rating, assessment, evidence, hiring activity, contacts, outreach log, next step | Workflow 2: Qualify; Workflow 3: Contact and learn |
-| `/learnings` | Not-a-fit reasons, warm vs. cold, responses by sector, lessons | Workflow 3: learning from outreach |
-| `/login` | Sign in with Google or with email and password; create an account; email a sign-in link | Access to the client's prospect data |
-| `/settings` | Updates & calendar: daily update email on/off, send one now, connect Google Calendar | Follow-up actions |
-| `/api/analyze`, `/api/suggest`, `/api/jobs`, `/api/status` | Server routes for AI analysis and job postings | "Why is this a prospect?" analysis, hiring activity |
+| Frontend | Next.js 16 (App Router), React 19, plain JavaScript, one CSS file | All screens. Client components in `components/`, pages in `app/*/page.js` |
+| Server | Next.js route handlers in `app/api/*/route.js`, running as Vercel Functions (Node.js, fluid compute) | AI calls, job-posting lookups, email, calendar, the two scheduled jobs. All third-party keys live only here |
+| Database and auth | Supabase (Postgres + Auth) | Accounts (email/password, Google, GitHub), all app data, row-level security |
+| AI | Anthropic API, model `claude-haiku-4-5-20251001`, with Claude's web search tool | Assess an organization, research agent, finder agent, weekly discovery agent, daily email drafts |
+| External API | Adzuna job search API | Counts an employer's job postings in the last 60 days (a hiring signal) |
+| Email | Resend | The optional daily follow-up email, sent only to the account owner |
+| Calendar | Google Calendar API (OAuth) | Puts follow-up dates on the user's calendar |
+| Hosting | Vercel (Hobby), domain DNS on Cloudflare | Builds on every push to `main`; runs two daily cron jobs from `vercel.json` |
 
-## Features
+**Request flow:** the browser talks to Supabase directly for reading and saving the user's own data (protected by row-level security), and to `app/api/*` for anything that needs a secret key. API routes check the user's Supabase access token (`requireUser` in `lib/server.js`), apply a per-user daily limit (`api_usage` table), call the outside service, and return JSON. The two cron routes run without a user and use the Supabase secret key, filtering every query by `user_id`.
 
-1. **Prospect discovery:** sample organizations sorted by fit, filterable by fit rating and by signal (employee retention, reskilling, career transitions, workforce pipeline). AI can suggest real organizations from a plain-language description.
-2. **Explainable fit rating:** Strong, Moderate or Weak, based on eight visible criteria from the client discovery call. It is not a prediction.
-3. **"Why is this a prospect?" analysis:** potential problems, supporting evidence with sources, unknowns to validate, roles to contact, and reasons it might not fit.
-4. **Hiring activity:** recent job postings for an employer from the Adzuna API, used as evidence and for the "active hiring" criterion.
-5. **Contacts:** role, purchasing authority, and connection (warm, referral or cold).
-6. **Outreach log:** who was contacted, when, the response, why it wasn't a fit, and what was learned. Rejection reasons include the client's real ones.
-7. **Follow-ups and status:** next action and date, overdue follow-ups highlighted; Needs Validation, Potential Fit, Contacted, Follow-Up, Not a Fit.
-8. **Learnings:** not-a-fit reasons, warm vs. cold reply rates, and responses by sector.
-9. **CSV export:** prospects and the outreach log.
+---
 
-### How the fit rating works
+## 2. Run it locally
 
-| Criterion | Must-have | Set by |
-|---|---|---|
-| Serves adults | Yes | Preset, AI, or the client |
-| Evidence of a career alignment problem | Yes | Preset, AI, or the client |
-| Larger organization (roughly 200+) | | Preset, AI, or the client |
-| Active hiring or workforce change | | Preset, AI, job postings, or the client |
-| Decision-maker reachable | | Contacts marked "Decision-maker" |
-| Open to outside tools | Yes | Preset, AI, the client, or an "Only uses in-house tools" outreach reason |
-| Manageable buying process | | Preset, AI, the client, or a "Bureaucracy" outreach reason |
-| Warm connection | | Contacts marked warm or referral |
+Needs **Node.js 20.9+**.
 
-Strong = 5 or more met. Moderate = 3 or 4. Weak = 2 or fewer, or "No" on any must-have.
-
-## Out of scope
-
-Full CRM, mass email, predictive lead-conversion scores, automated decision-making, K–12 and career-coach prospecting workflows, contracts and invoicing, and advanced analytics.
-
-## Project structure
-
-```
-app/
-  layout.js                 shared page shell: fonts, header, saved-data provider
-  page.js                   / redirects to /discover
-  discover/page.js          /discover
-  prospects/page.js         /prospects
-  prospects/[id]/page.js    /prospects/<id>
-  learnings/page.js         /learnings
-  login/page.js             /login
-  api/analyze/route.js      POST: AI assessment (OpenRouter or Anthropic)
-  api/suggest/route.js      POST: AI-suggested organizations (+ Adzuna counts)
-  api/jobs/route.js         GET: recent job postings for an employer (Adzuna API)
-  api/status/route.js       GET: which server features are switched on
-  globals.css               all styles
-components/                 the screens and shared UI (client components)
-supabase/
-  schema.sql                creates the database tables, security rules and save function
-  seed.sql                  adds the 60 sample organizations
-  sample_data.sql           the starter workspace each account gets, plus reset
-  generate-sample-data.mjs  the script that generates seed.sql and sample_data.sql
-lib/
-  supabase.js               the Supabase client used for sign-in
-  storage.js                where prospects are saved: Supabase when signed in, else the browser
-  catalog.js                the 60 fictional sample organizations (offline copy of the organizations table)
-  fit.js                    fit criteria and rating
-  prompts.js, server.js     AI prompts and server helpers for app/api
-```
-
-## Running it locally
-
-Needs Node.js 20.9 or later.
-
-```
+```bash
+git clone <this repo>
+cd <repo>
 npm install
-npm run dev
+cp .env.example .env.local   # or create .env.local by hand, see section 3
+npm run dev                  # http://localhost:3000
 ```
 
-Then open http://localhost:3000.
+- With **no environment variables**, the app still runs: no sign-in, data saved in the browser, sample organizations from `lib/catalog*.js`, AI buttons hidden.
+- With only the two `NEXT_PUBLIC_SUPABASE_*` variables, sign-in and the database work. Each other key switches on one feature.
+- Add `http://localhost:3000/**` to Supabase → Authentication → URL Configuration → Redirect URLs, or sign-in redirects will fail locally.
+- `npm run build` must pass before pushing; Vercel runs the same command.
 
-## Deploying on Vercel
+---
 
-In the Vercel project, **Settings → Build and Deployment → Framework Preset** must be **Next.js**. Leave the build and output settings on their defaults. Every commit to `main` redeploys.
+## 3. Environment variables
 
-### Turning on AI and job postings
+Set them in Vercel → **Settings → Environment Variables** (and in `.env.local` for local work), then **redeploy**: values are read at build or start time. **Never commit values.** Variables starting with `NEXT_PUBLIC_` are sent to the browser, so only the two Supabase public values may use that prefix.
 
-The app works without any keys. AI and job postings switch on when these environment variables are set in Vercel (**Settings → Environment Variables**), followed by a redeploy:
+### Required for sign-in and saving
 
-| Variable | Where to get it |
+| Variable | What it's for | Where to get it |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | The Supabase project the app talks to | Supabase → Project Settings → API Keys → Project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public key for browser access (safe to expose; RLS protects data) | Same page → publishable key (`sb_publishable_…`). `NEXT_PUBLIC_SUPABASE_ANON_KEY` also works for older projects |
+| `SUPABASE_SECRET_KEY` | **Server only.** Bypasses RLS for the cron jobs, settings and calendar tokens | Same page → secret key (`sb_secret_…`). `SUPABASE_SERVICE_ROLE_KEY` also works |
+
+### AI and job postings
+
+| Variable | What it's for | Where to get it |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | All AI features; web search needs Claude | console.anthropic.com → API Keys (prepaid credit; set a monthly limit) |
+| `ANTHROPIC_MODEL` (optional) | Override the model | Default `claude-haiku-4-5-20251001` |
+| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` (optional, legacy) | Fallback provider. **If set, it takes priority and the web-search agents switch off.** Leave unset | openrouter.ai → Keys |
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Job-posting counts | developer.adzuna.com → free registration |
+| `ADZUNA_COUNTRY` (optional) | Adzuna country | Default `ca` |
+| `LIMIT_AI_PER_DAY`, `LIMIT_JOBS_PER_DAY` (optional) | Per-user daily limits | Defaults 40 and 100 |
+
+### Daily email, calendar and scheduled jobs
+
+| Variable | What it's for | Where to get it |
+|---|---|---|
+| `CRON_SECRET` | Only Vercel Cron may call `/api/cron/*` (sent as `Authorization: Bearer …`) | Any long random string you generate |
+| `RESEND_API_KEY` | Sends the daily email | resend.com → API Keys. Without a verified domain, Resend only delivers to the Resend account's own email |
+| `DIGEST_FROM` (optional) | Sender address | Default `Prospect Desk <onboarding@resend.dev>`; set once a domain is verified in Resend |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Calendar connection | Google Cloud Console → Google Auth Platform → Clients (Web application). Also enable the Google Calendar API, add the `calendar.events` scope, and add the redirect URI `https://<your-domain>/api/calendar/callback` |
+| `DISCOVERY_REGION`, `DISCOVERY_MAX` (optional) | Weekly discovery agent's region and cap | Defaults `Alberta, Canada` and 60 |
+| `APP_URL` (optional) | Public address used in email and calendar links | Defaults to Vercel's production URL |
+
+### Testing only
+
+| Variable | What it's for |
 |---|---|
-| `OPENROUTER_API_KEY` | openrouter.ai → Keys. Free to start; used instead of Anthropic when set |
-| `OPENROUTER_MODEL` (optional) | Defaults to `openrouter/free`, which picks a free model. Or name one, e.g. `meta-llama/llama-3.3-70b-instruct:free` |
-| `ANTHROPIC_API_KEY` | console.anthropic.com → API Keys (needs a small amount of prepaid credit) |
-| `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` | developer.adzuna.com → register for a free key |
-| `ANTHROPIC_MODEL` (optional) | Defaults to `claude-haiku-4-5-20251001` |
-| `ADZUNA_COUNTRY` (optional) | Defaults to `ca` (Canada) |
+| `SIMULATE_FAILURE` | `jobs`, `ai` or `jobs,ai` makes those services fail on purpose, to test the error paths. **Must be unset in production** |
 
-Keys stay on the server and are never sent to the browser. Once sign-in is set up, the AI routes only answer signed-in people. With OpenRouter's free models, expect about 50 AI requests a day (1,000 after a one-time $10 credit purchase). With a paid model or Anthropic, set a monthly spend limit in that console.
+---
 
-## Sign-in (Supabase Auth)
+## 4. Database setup and seed data
 
-The `/login` screen offers two ways to sign in: **Google**, and **email and password**. It also lets people create an account and, if they forget their password, email themselves a sign-in link. Once sign-in is set up, every screen needs it: signed-out visitors go to `/login` and return to the page they wanted afterwards. The AI and job-posting API routes also check the sign-in token, so strangers can't use up the API credit.
+In Supabase → **SQL Editor**, run these files from `supabase/` in this order (each is safe to run again):
 
-Until the Supabase keys below are set, the app stays open and `/login` says sign-in isn't connected yet.
+| Order | File | What it does |
+|---|---|---|
+| 1 | `schema.sql` | All tables, row-level security, the `save_prospect` function, `api_usage`, `user_settings`, `discovery_runs` |
+| 2 | `seed.sql` | 60 **fictional** sample organizations for Discover |
+| 3 | `sample_data.sql` | The starter workspace: 40 **fictional** sample prospects copied into each new account, plus `load_sample_data()` and `reset_my_workspace()` |
+| 4 | `wording.sql` | Rewrites older sample text so it addresses the user as "you" (only needed on databases seeded before December 2026) |
 
-### 1. Create the Supabase project
+`usage_limits.sql`, `updates.sql` and `discovery.sql` are the same pieces as in `schema.sql`, kept separately for databases created before those features existed.
 
-1. At supabase.com, create a project.
-2. In **Project Settings → API Keys**, copy the **Project URL** and the **publishable key** (`sb_publishable_...`).
-3. In Vercel, under **Settings → Environment Variables**, add:
-   - `NEXT_PUBLIC_SUPABASE_URL`: the Project URL
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: the publishable key
-4. Redeploy. These values are built into the app, so they only take effect after a new deployment.
+**Tables**
 
-### 2. Tell Supabase where the app lives
+| Table | Holds | Access |
+|---|---|---|
+| `organizations` | Discover list: 60 samples + real ones added by the weekly agent (`source = 'agent'`) | Signed-in users read; only the server writes |
+| `prospects` | A saved organization: status, fit answers, next step, follow-up date, notes, assessment | Owner only (RLS on `user_id`) |
+| `contacts` | People at a prospect: role, purchasing authority, connection | Owner only |
+| `outreach` | Each contact attempt: date, channel, outcome, reason, what was learned | Owner only |
+| `evidence`, `unknowns` | Evidence items (checked or not) and open questions per prospect | Owner only |
+| `starter_prospects` | Template for the sample workspace | Read by database functions only |
+| `api_usage` | One row per AI or job-search call, for daily limits | Owner reads and inserts own rows |
+| `user_settings` | Daily-email setting, time zone, Google refresh token, calendar sync state | No browser access at all; server only |
+| `discovery_runs` | Log of each weekly discovery run | Signed-in users read; server writes |
 
-In Supabase, go to **Authentication → URL Configuration**:
+Sample data: `supabase/generate-sample-data.mjs` regenerates `seed.sql` and `sample_data.sql` from `lib/catalog-*.js`. All sample organizations and prospects are synthetic and tagged "Sample" in the UI; prospect ids start with `sp-`.
 
-- **Site URL:** your Vercel URL, e.g. `https://your-app.vercel.app`
-- **Redirect URLs:** add `https://your-app.vercel.app/**` (and `http://localhost:3000/**` for local development)
+**Supabase Auth settings:** Authentication → URL Configuration → Site URL = your domain, Redirect URLs = `https://<your-domain>/**`. Providers: Email (on), Google and GitHub (client IDs from Google Cloud / GitHub Developer Settings; callback `https://<project-ref>.supabase.co/auth/v1/callback`). The login screen only shows provider buttons that are switched on.
 
-### 3. Email and password
+---
 
-Email sign-in is on by default in **Authentication → Sign In / Providers → Email**. With "Confirm email" on, new accounts get a confirmation email first. Supabase's built-in email service only sends a few emails an hour, which is fine for testing; for real use, set up custom SMTP under **Authentication → Emails**.
+## 5. Deployment: Vercel and Cloudflare
 
-### 4. Google
+**Vercel**
+1. Import the GitHub repo; Framework Preset **Next.js**, default build settings.
+2. Add the environment variables (section 3). Every push to `main` deploys to production.
+3. `vercel.json` turns on **fluid compute** (needed: the AI agents run for up to 2 minutes; route-level `maxDuration` is 120 s for `/api/find` and `/api/research`, 180 s for the discovery cron) and defines two cron jobs:
+   - `/api/cron/daily` at 14:00 UTC: daily emails and calendar sync
+   - `/api/cron/discover` at 15:00 UTC: runs the discovery agent when the last good run is 7+ days old, so a failed week retries the next day
+   Check them under Settings → Cron Jobs; the **Run** button triggers one manually. Hobby plans run crons once a day, within the hour.
 
-1. In Google Cloud Console, go to **Google Auth Platform**. Set up the consent screen with your app name and the `openid`, `email` and `profile` scopes. While it's in "Testing", only the Google accounts you add as test users can sign in. Publish it to let anyone sign in.
-2. Under **Clients**, create an **OAuth client ID** of type **Web application**:
-   - **Authorized JavaScript origins:** your Vercel URL
-   - **Authorized redirect URIs:** the callback URL shown on Supabase's Google provider page, which looks like `https://<project-ref>.supabase.co/auth/v1/callback`
-3. Copy the Client ID and Client Secret into Supabase under **Authentication → Sign In / Providers → Google**, turn it on, and save.
+**Cloudflare (custom domain)**
+1. In Vercel → Settings → **Domains**, add the domain (and `www`). Vercel shows the exact DNS records to create.
+2. In Cloudflare → the domain → **DNS**, add those records (an `A` record for the root and a `CNAME` for `www`) with **Proxy status: DNS only** (grey cloud), so Vercel can issue the SSL certificate.
+3. Back in Vercel, wait for "Valid Configuration", and set the custom domain as primary (redirect the `vercel.app` address to it).
+4. Update everything that stores the address: Supabase Site URL and Redirect URLs, Google OAuth authorized origins and the calendar redirect URI, and `APP_URL` if set.
 
-## Database (Supabase)
+---
 
-Once sign-in is set up, prospects save to Supabase tables instead of the browser, so they follow each person's account to any device and stay private to them. The header shows "Saved to your account". Without sign-in, the app keeps saving in the browser as before.
+## 6. Where the logic lives
 
-| Table | What it holds |
+| Area | File(s) |
 |---|---|
-| `organizations` | The 60 sample organizations shown on Discover (shared, read-only) |
-| `prospects` | Each saved organization: details, fit answers, status, next step, follow-up date, notes, the assessment |
-| `contacts` | People at a prospect, with purchasing authority and connection (warm, referral, cold) |
-| `outreach` | Each contact attempt: date, channel, response, reason it wasn't a fit, what was learned |
-| `evidence` | Evidence for "Why is this a prospect?", and whether it's been checked |
-| `unknowns` | Open questions to validate, and whether they're answered |
+| Fit rating rules (8 questions, must-haves, Strong/Moderate/Weak) | `lib/fit.js` |
+| Statuses, signals, outreach options | `lib/constants.js` |
+| Prospect shape, creating a prospect from an organization | `lib/prospect.js` |
+| Reading and saving data (Supabase or browser) | `lib/storage.js`, `components/ProspectsProvider.js` |
+| Server helpers: sign-in check, daily limits, error logging, Adzuna, AI calls, the research and finder agents | `lib/server.js` |
+| All AI prompts and the shape the AI must answer in | `lib/prompts.js` |
+| Weekly discovery agent | `lib/discovery.js`, `app/api/cron/discover/route.js` |
+| Daily email and Google Calendar | `lib/updates.js`, `app/api/cron/daily`, `app/api/updates*`, `app/api/calendar/*` |
+| Workflow stages and the per-stage checklist | `components/Workflow.js` |
+| Screens | `components/DiscoverView.js`, `ProspectListView.js`, `ProspectProfileView.js`, `LearningsView.js`, `SettingsView.js`, `LoginView.js` |
+| Onboarding, business details, guided tour | `components/Welcome.js`, `Business.js`, `Tour.js` |
+| Privacy page | `app/privacy/page.js` |
+| Styles (light/dark via CSS variables) | `app/globals.css` |
 
-Every row carries the owner's `user_id`, and row-level security means each signed-in person can only read and change their own rows. The app saves a whole prospect at once through the `save_prospect` database function, which writes the prospect and its contacts, outreach, evidence and unknowns in one transaction.
+**API endpoints**
 
-### Creating the tables
+| Method | Path | Does | Who can call |
+|---|---|---|---|
+| GET | `/api/status` | Which features are switched on | Anyone |
+| POST | `/api/analyze` | AI assessment of one organization | Signed-in, AI limit |
+| POST | `/api/suggest` | AI suggestions without web search (fallback) | Signed-in, AI limit |
+| POST | `/api/find` | Finder agent: searches the web for matching organizations | Signed-in, AI limit |
+| POST | `/api/research` | Research agent: new evidence for one prospect | Signed-in, AI limit |
+| GET | `/api/jobs` | Adzuna job-posting count for an employer | Signed-in, jobs limit |
+| GET, POST | `/api/updates` | Read or change daily-email settings | Signed-in (own row) |
+| POST | `/api/updates/test` | Send today's email now | Signed-in, AI limit |
+| POST | `/api/calendar/start` | Google consent link | Signed-in |
+| GET | `/api/calendar/callback` | Google returns here; stores the token | Google redirect with signed state |
+| POST | `/api/calendar/sync` | Sync follow-up dates to the calendar | Signed-in (own data) |
+| POST | `/api/calendar/disconnect` | Remove events and revoke access | Signed-in (own data) |
+| GET | `/api/cron/daily` | Daily emails and calendar sync | Vercel Cron (`CRON_SECRET`) |
+| GET | `/api/cron/discover` | Weekly discovery agent | Vercel Cron (`CRON_SECRET`) |
 
-1. In Supabase, open **SQL Editor → New query**.
-2. Paste in all of `supabase/schema.sql` and click **Run**. Supabase warns about "destructive operations" because the script drops and recreates its own security rules; click **Run this query**.
-3. New query: paste in `supabase/seed.sql` and click **Run**. This adds the 60 sample organizations.
-4. New query: paste in `supabase/sample_data.sql` and click **Run**. This adds the starter workspace (below) and gives it to every existing account that has no prospects yet.
-5. Check **Table Editor** (schema: **public**): six tables plus `starter_prospects`, with 60 rows in `organizations`.
+**Rules the code enforces whatever the AI says:** evidence is kept only if its link is a page the AI's own searches returned; fit ratings are computed by `lib/fit.js`, not by the AI; job counts come from Adzuna, not the AI; nothing the AI finds is saved until the user clicks to add it (the weekly agent only adds to the shared Discover list, never to anyone's prospects); emails go only to the account owner, never to prospects.
 
-All three scripts are safe to run again. After signing in, the Prospects page offers to copy any prospects saved in that browser into the account.
+**Logs:** every server error is logged as `[api/<route>] <status> <message> | <detail>`; search Vercel → Logs for the route name.
 
-## Daily update email and Google Calendar
+---
 
-Account menu → **Updates & calendar** (`/settings`).
+## 7. Known issues and next steps
 
-- **Daily update (agent):** once a day Vercel Cron calls `/api/cron/daily` (`vercel.json`, 14:00 UTC ≈ 7 a.m. Mountain). For each person who turned it on, rules pick what's overdue, due today, due this week and active without a date; Claude writes a two-line summary and a first-draft message per due follow-up; Resend emails it **to that person only**. Prospect Desk never emails prospects. If the AI fails, the plain list still goes out. Empty days are skipped. "Send me one now" sends straight away (counts against the AI limit).
-- **Google Calendar:** "Connect Google Calendar" runs Google's OAuth (`/api/calendar/start` → Google → `/api/calendar/callback`). Each follow-up date becomes an all-day event with the next step and a link back. Changing or clearing a date updates or removes the event a few seconds later; the daily run catches anything missed. Disconnect removes the events and revokes access.
-- **Data:** `supabase/updates.sql` creates `user_settings` (RLS on, no policies: only the server reads it, because it holds the Google refresh token). Server code is in `lib/updates.js`.
-- **Vercel env vars:** `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `CRON_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (optional: `DIGEST_FROM`, `APP_URL`).
-- **Limits:** without a verified domain Resend only delivers to the email on the Resend account. Hobby cron runs once a day (within the hour). While the Google consent screen is in Testing, only listed test users can connect and access lasts 7 days.
+**Known issues**
+- One user role. Every account is a regular user who owns its own data; there's no admin or team sharing.
+- The daily email only reaches the Resend account owner until a sending domain is verified in Resend.
+- While the Google consent screen is in Testing mode, calendar access expires after 7 days and only listed test users can connect.
+- The Discover organization list is shared by all accounts; there's no per-user "hide this organization" yet.
+- AI web searches take 30 seconds to 2 minutes, and Anthropic is billed per use (cents per search).
+- No automated test suite in the repo; the agents and email/calendar logic were tested with stubbed services during development.
 
-## Weekly discovery agent (real organizations on Discover)
-
-Runs by itself; nobody clicks anything. Vercel Cron calls `/api/cron/discover` daily (`vercel.json`, 15:00 UTC ≈ 8 a.m. Mountain); it only searches when the last successful run is a week old, so a failed week is retried the next day.
-
-- **What it does:** picks two search themes for the week (rotating through eight, e.g. layoffs and redeployment, turnover and retention programs, reskilling and apprenticeships), runs the finder agent on each in `DISCOVERY_REGION` (default Alberta, Canada), and adds new organizations to Discover marked **Real** (and **New** for 7 days).
-- **Rules in code, not the prompt:** an organization is only added if at least one piece of its evidence links to a page its web searches actually returned; anything already on Discover is skipped; job postings are checked with Adzuna; the fit rating comes from `lib/fit.js`. At most `DISCOVERY_MAX` (default 60) agent finds are kept; the oldest go first. It never changes anyone's Prospects.
-- **Failure path:** if both searches fail, Discover is left as it was, the failed run is logged in `discovery_runs`, Discover says so, and it tries again the next day. If one fails, the other's results are still added.
-- **Setup:** run `supabase/discovery.sql`. Uses the existing `ANTHROPIC_API_KEY`, `SUPABASE_SECRET_KEY` and `CRON_SECRET`. Code: `lib/discovery.js`.
-
-## Sample data
-
-All sample data is fictional and generated by `supabase/generate-sample-data.mjs` with a fixed random seed, so running it again produces the same data (`node supabase/generate-sample-data.mjs`).
-
-- **60 organizations** (15 written by hand, 45 generated from sector profiles): 18 Strong, 28 Moderate and 14 Weak fits, including 3 outside the current focus (K–12 and career coaching).
-- **A starter workspace for every account:** 40 prospects (8 Follow-Up, 9 Contacted, 5 Potential Fit, 10 Needs Validation, 8 Not a Fit) with 69 contacts, 71 outreach entries, 120 pieces of evidence and 81 open questions.
-- People's names are invented, emails use the reserved `.example` domain, and phone numbers use the reserved 555-01xx range.
-- Outreach and follow-up dates are set relative to the day an account's copy is made, so the data always looks current.
-- A database trigger copies the workspace into each new account as it's created. If that ever fails, sign-up still works.
-
-**Add the samples, keep your own:** signed in, go to **Prospects → Load sample prospects** (shown whenever the samples aren't there). It adds the 40 sample prospects and leaves the account's own prospects alone.
-
-**Wipe and reload:** signed in, go to **Prospects → Reset sample data**. That deletes the account's prospects (and their contacts, outreach, evidence and unknowns) and reloads a fresh copy. In SQL, `select public.seed_starter_workspace(id) from auth.users;` reloads it for every account, and running `seed.sql` again restores the organizations.
-
-## Trying it
-
-1. Go to **Prospects** and click **Load 3 examples** to see a warm lead, a referral, and a Not a Fit prospect.
-2. In **Discover**, filter to **Strong** fits, open **Why is this a prospect?** on a sample organization, and save it.
-3. On the prospect, add a contact who is a decision-maker and watch the fit rating update.
-4. Log outreach with the reason "Only uses in-house tools" and watch the rating drop to Weak.
-5. Open **Learnings** to see what outreach has taught you, then export the outreach log as CSV.
-
-Sample organizations are fictional.
+**Suggested next steps**
+1. Teams: an `organization_members` table so several salespeople share prospects, with an admin role.
+2. Verify a sending domain in Resend and publish the Google consent screen.
+3. Let users hide or flag organizations on Discover, and feed that back into the weekly search.
+4. Pass the user's business details into the AI prompts, so other kinds of businesses can use it.
+5. Add automated tests (fit rules, evidence filtering, digest rules) and a CI check on pull requests.

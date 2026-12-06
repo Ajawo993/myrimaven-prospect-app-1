@@ -505,6 +505,7 @@ export default function ProspectProfileView() {
                   </label>
                 </div>
                 <label className="f">Notes<input type="text" name="notes" id="c-notes" placeholder="How you know them, what they care about" /></label>
+                <p className="note">Only add work details this person has shared publicly or with you. They&apos;re visible to you only, and emails and phone numbers are never sent to the AI. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
                 <div><button className="btn primary">Add contact</button></div>
               </form>
             </details>

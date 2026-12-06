@@ -43,7 +43,7 @@ export function AuthGate({ children }) {
   const { status } = useAuth();
   const pathname = usePathname() || "/";
   const router = useRouter();
-  const isLogin = pathname === "/login";
+  const isLogin = pathname === "/login" || pathname === "/privacy"; // public pages
 
   useEffect(() => {
     if (status === "signedOut" && !isLogin) router.replace(`/login?next=${encodeURIComponent(pathname)}`);

@@ -287,6 +287,10 @@ export default function LoginView() {
 
         {msg.text ? <p className={`auth-msg ${msg.kind}`} role={msg.kind === "err" ? "alert" : "status"}>{msg.text}</p> : null}
 
+        {mode === "signup" ? (
+          <p className="note">By creating an account you agree to how Prospect Desk stores your data: only you can see your prospects and contacts. <a href="/privacy">Read the privacy note</a>.</p>
+        ) : null}
+
         <div className="auth-links">
           {mode === "signin" ? (
             <>
@@ -303,6 +307,7 @@ export default function LoginView() {
             </span>
           )}
         </div>
+        <p className="note" style={{ textAlign: "center" }}><a href="/privacy">Privacy: what we store and who can see it</a></p>
       </section>
     </div>
   );
