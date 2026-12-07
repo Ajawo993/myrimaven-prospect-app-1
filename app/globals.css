@@ -483,3 +483,6 @@ a.quiet{font-size:.85rem; white-space:nowrap}
 /* Privacy page */
 .privacy{display:flex; flex-direction:column; gap:14px; max-width:780px}
 .privacy .list{display:flex; flex-direction:column; gap:8px; padding-left:18px}
+
+/* Welcome card: the tour step stands out */
+.welcome-tour{border-left:4px solid var(--accent); padding:4px 0 4px 16px}

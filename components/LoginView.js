@@ -46,6 +46,8 @@ function friendly(error, providerName) {
   const m = String((error && error.message) || "").toLowerCase();
   if (m.includes("invalid login credentials")) return "That email and password don't match. Try again, or email yourself a sign-in link.";
   if (m.includes("email not confirmed")) return "Confirm your email first. Open the confirmation link we sent you, then sign in.";
+  if ((error && error.code === "over_email_send_rate_limit") || m.includes("email rate limit")) return "The app has sent too many emails in the last hour. Please try again in about an hour.";
+  if (m.includes("only request this after") || m.includes("for security purposes")) return "A reset email was just sent. Check your inbox, or wait a minute before asking for another.";
   if (m.includes("rate limit") || (error && error.status === 429)) return "Too many attempts. Wait a minute, then try again.";
   if (m.includes("password") && m.includes("character")) return "Use a password with at least 8 characters.";
   if (m.includes("provider is not enabled") || m.includes("unsupported provider")) return `${providerName || "That"} sign-in isn't available yet. Use your email instead.`;

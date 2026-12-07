@@ -2,7 +2,8 @@
 
 /* The quick tour: a short guided walk through the app, one highlighted spot at a time.
    It moves between pages by itself, points at real parts of the screen (marked with data-tour="…"),
-   and can be left any time. Offered once to every account, and replayable from the account menu. */
+   and can be left any time. The welcome card asks every new account to take it (components/Welcome.js),
+   and it can be replayed from the account menu. */
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -12,7 +13,7 @@ import { useProspects } from "./ProspectsProvider";
 import { useBusiness, bizName } from "./Business";
 
 const LOCAL_KEY = "prospect-desk-tour-seen";
-const TourContext = createContext({ start: () => {}, active: false });
+const TourContext = createContext({ start: () => {}, active: false, seen: true, markSeen: () => {} });
 export const useTour = () => useContext(TourContext);
 
 function stepsFor({ firstProspect, business }) {
@@ -39,30 +40,27 @@ export default function TourProvider({ children }) {
   const router = useRouter();
   const pathname = usePathname() || "";
   const { status, user } = useAuth();
-  const { list, mode } = useProspects();
-  const { business, ready } = useBusiness();
+  const { list } = useProspects();
+  const { business } = useBusiness();
   const [steps, setSteps] = useState(null);
   const [i, setI] = useState(0);
   const [rect, setRect] = useState(null);
-  const [offer, setOffer] = useState(false);
   const card = useRef(null);
 
   const seenOnAccount = !!(user && user.user_metadata && user.user_metadata.tour_seen);
-  const choicePending = mode === "cloud" && user && user.user_metadata && !user.user_metadata.setup_choice
-    && list.length > 0 && list.every((p) => p.id.startsWith("sp-"));
 
-  /* Offer the tour once, after the welcome card is done */
+  /* Has this account seen (or skipped) the tour? The welcome card asks new people to take it. */
+  const [localSeen, setLocalSeen] = useState(true);
+  const [seenNow, setSeenNow] = useState(false); // so the welcome card hides at once, before the account updates
   useEffect(() => {
-    if (pathname === "/login" || !ready || !business || choicePending || steps) { setOffer(false); return; }
-    let seen = seenOnAccount;
-    if (status === "disabled") { try { seen = !!localStorage.getItem(LOCAL_KEY); } catch { seen = true; } }
-    else if (status !== "signedIn") seen = true;
-    setOffer(!seen);
-  }, [pathname, ready, business, choicePending, steps, seenOnAccount, status]);
+    if (status !== "disabled") return;
+    try { setLocalSeen(!!localStorage.getItem(LOCAL_KEY)); } catch { setLocalSeen(true); }
+  }, [status]);
+  const seen = seenNow || (status === "disabled" ? localSeen : status === "signedIn" ? seenOnAccount : true);
 
   const markSeen = useCallback(async () => {
-    setOffer(false);
-    if (status === "disabled") { try { localStorage.setItem(LOCAL_KEY, "1"); } catch { /* fine */ } return; }
+    setSeenNow(true);
+    if (status === "disabled") { try { localStorage.setItem(LOCAL_KEY, "1"); } catch { /* fine */ } setLocalSeen(true); return; }
     if (status === "signedIn" && !seenOnAccount) { try { await supabase.auth.updateUser({ data: { tour_seen: true } }); } catch { /* fine */ } }
   }, [status, seenOnAccount]);
 
@@ -71,7 +69,6 @@ export default function TourProvider({ children }) {
     const first = own || list[0];
     setSteps(stepsFor({ firstProspect: first ? first.id : null, business }));
     setI(0);
-    setOffer(false);
   }, [list, business]);
 
   const end = useCallback(() => { setSteps(null); setRect(null); markSeen(); }, [markSeen]);
@@ -134,19 +131,8 @@ export default function TourProvider({ children }) {
   const pad = 6;
 
   return (
-    <TourContext.Provider value={{ start, active: !!steps }}>
+    <TourContext.Provider value={{ start, active: !!steps, seen, markSeen }}>
       {children}
-
-      {offer && !steps ? (
-        <div className="tour-offer" role="dialog" aria-label="Take the tour">
-          <b>New here?</b>
-          <span>Take a one-minute tour of how the app works.</span>
-          <div className="row">
-            <button type="button" className="btn small primary" onClick={start}>Start the tour</button>
-            <button type="button" className="btn small ghost" onClick={markSeen}>No thanks</button>
-          </div>
-        </div>
-      ) : null}
 
       {step ? (
         <div className="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title">
